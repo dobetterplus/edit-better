@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"amount","type":"number","label":"Savings amount","default":18400,"min":0,"max":1000000,"step":1},{"id":"copy1","type":"string","label":"Text: Saved at renewal","default":"Saved at renewal"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Savings</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <script src="vendor/lottie_svg.min.js"></script>
+    <script src="assets/lottie-data.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #big { position: absolute; left: 1220px; top: 190px; width: 470px; height: 470px; background: #1666ba; }
+      #lp { position: absolute; left: 35px; top: 35px; width: 400px; height: 400px; }
+      #small { position: absolute; left: 1600px; top: 120px; width: 190px; height: 190px; background: #fcbc04; }
+      #lc { position: absolute; left: 15px; top: 15px; width: 160px; height: 160px; }
+      #txt { position: absolute; left: 170px; top: 230px; }
+      #k { font-size: 32px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #dbe7f5; overflow: hidden; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      #k span { display: inline-block; }
+      #num { font-size: 230px; font-weight: 800; letter-spacing: -0.05em; color: #fff; line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 10px 50px rgba(4, 11, 24, 0.5); }
+      #num .cur { color: #fcbc04; }
+      #bar { width: 860px; height: 14px; background: #fcbc04; transform-origin: 0 50%; margin-top: 6px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="txt"><div id="k"><span data-library-copy="copy1">Saved at renewal</span></div><div id="num"><span class="cur">$</span><span id="nv">0</span></div><div id="bar"></div></div>
+        <div id="big"><div id="lp"></div></div>
+        <div id="small"><div id="lc"></div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        // Lotties: free LottieFiles piggy-bank and coins animations (Lottie Simple License, see lottie/animations/MANIFEST.md),
+        // recolored to DoBetter with tools/lottie-prep.py. Both loop, so they play from composition time 0.
+        window.__hfLottie = window.__hfLottie || [];
+        window.__hfLottie.push(lottie.loadAnimation({ container: document.getElementById("lp"), renderer: "svg", loop: true, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/piggy-bank-db.json"])) }));
+        window.__hfLottie.push(lottie.loadAnimation({ container: document.getElementById("lc"), renderer: "svg", loop: true, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/coins-exchange-db.json"])) }));
+        const nv = document.getElementById("nv"), c = { v: 0 };
+        const tl = gsap.timeline({ paused: true });
+        // tiles fly in from past the right edge and the top edge, then knock together
+        tl.fromTo("#big", { x: 900, rotation: 10 }, { x: 0, rotation: 0, duration: 0.65, ease: "expo.out" }, 0.05);
+        tl.fromTo("#small", { y: -500, rotation: -25 }, { y: 0, rotation: 6, duration: 0.55, ease: "back.out(2)" }, 0.45);
+        tl.to("#big", { keyframes: [{ x: -14, duration: 0.06 }, { x: 0, duration: 0.4, ease: "elastic.out(1, 0.4)" }] }, 0.95);
+        // number counts up, scale riding with it
+        tl.fromTo("#k span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.6);
+        tl.fromTo("#num", { x: -1200 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0.7);
+        tl.fromTo(c, { v: 0 }, { v: Number(EB_VALUES.amount??18400), duration: 2.2, ease: "power3.out", onUpdate: () => { nv.textContent = (Math.round(c.v / 10) * 10).toLocaleString("en-US"); } }, 0.9);
+        tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 2.2, ease: "power3.out" }, 0.9);
+        tl.to("#num", { keyframes: [{ scale: 1.06, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }], transformOrigin: "0% 80%" }, 3.1);
+        tl.to("#small", { keyframes: [{ rotation: -8, scale: 1.12, duration: 0.15 }, { rotation: 6, scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, 3.1);
+        // exit
+        tl.to(["#k span"], { yPercent: 110, duration: 0.3, ease: "power2.in" }, 4.9);
+        tl.to("#num", { x: -1300, duration: 0.5, ease: "expo.in" }, 4.95);
+        tl.to("#bar", { scaleX: 0, duration: 0.4, ease: "expo.in" }, 5.0);
+        tl.to("#small", { y: -600, rotation: -30, duration: 0.45, ease: "back.in(1.6)" }, 5.0);
+        tl.to("#big", { x: 900, rotation: 10, duration: 0.5, ease: "expo.in" }, 5.15);
+        tl.set({}, {}, 5.8);
+        window.__timelines = window.__timelines || {};
+        const animations=window.__hfLottie || [];
+        const seekLottie=()=>animations.filter(a=>a.isLoaded).forEach(a=>a.goToAndStop(a.loop ? (tl.time()*a.frameRate)%a.totalFrames : Math.min(Math.max(0,a.totalFrames-1),tl.time()*a.frameRate),true));
+        tl.eventCallback('onUpdate',seekLottie);
+        window.__timelines["main"]=tl;
+        Promise.all(animations.map(a=>a.isLoaded?Promise.resolve():new Promise((resolve,reject)=>{
+          a.addEventListener('DOMLoaded',resolve);a.addEventListener('data_failed',()=>reject(Error('Animation missing')));
+        }))).then(seekLottie);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "purpose": "title",
+  "lengthMode": "fixed",
+  "minSeconds": 0,
+  "maxSeconds": 600,
+  "description": "A locally bundled animation, seeked with the title timeline.",
+  "variables": [
+    {
+      "id": "animation",
+      "type": "string",
+      "picker": "lottie",
+      "label": "Animation",
+      "default": "check-success"
+    },
+    {
+      "id": "size",
+      "type": "number",
+      "label": "Size",
+      "default": 400,
+      "min": 100,
+      "max": 900,
+      "step": 10
+    }
+  ]
+}

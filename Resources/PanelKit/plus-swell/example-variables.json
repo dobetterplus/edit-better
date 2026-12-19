@@ -1,0 +1,14 @@
+{
+  "color": "#fcbc04",
+  "growSeconds": 0.55,
+  "solidHold": 0.33,
+  "fromX": 50,
+  "fromY": 50,
+  "startSize": 30,
+  "landSize": 0,
+  "landX": 50,
+  "landY": 50,
+  "landHold": 1.5,
+  "exit": true,
+  "captionSafe": true
+}

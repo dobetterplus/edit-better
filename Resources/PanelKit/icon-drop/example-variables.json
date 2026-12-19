@@ -1,0 +1,14 @@
+{
+  "icon": "",
+  "icons": "shield-check|heart-pulse|calendar-check",
+  "lineColor": "#fcbc04",
+  "fillColor": "#1666ba",
+  "ground": true,
+  "groundColor": "#fcbc04",
+  "size": 250,
+  "y": 75,
+  "hop": true,
+  "hold": 2,
+  "exit": true,
+  "captionSafe": true
+}

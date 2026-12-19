@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Inbox","default":"Inbox"},{"id":"copy2","type":"string","label":"Text: Answered","default":"Answered"},{"id":"copy3","type":"string","label":"Text: Booked","default":"Booked"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Morphing Icons</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/MorphSVGPlugin.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #mark { position: absolute; left: 1240px; top: 150px; width: 420px; height: 420px; overflow: visible; }
+      #ic { fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+      #ring { fill: none; stroke: #fcbc04; stroke-width: 0.9; }
+      #arc { fill: none; stroke: #fcbc04; stroke-width: 2.2; stroke-linecap: butt; }
+      .ray { stroke: #fcbc04; stroke-width: 0.9; stroke-linecap: butt; }
+      #lab { position: absolute; left: 1250px; width: 400px; top: 610px; height: 90px; overflow: hidden; text-align: center; }
+      .lw { position: absolute; left: 0; width: 100%; top: 0; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; color: #fff; line-height: 90px; white-space: nowrap; text-shadow: 0 6px 30px rgba(4, 11, 24, 0.5); }
+      #lw2 { color: #fcbc04; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="mark" viewBox="-14 -14 52 52">
+          <circle id="disc" cx="12" cy="12" r="23" fill="#08488f" />
+          <circle id="ring" cx="12" cy="12" r="25" transform="rotate(-90 12 12)" />
+          <circle id="arc" cx="12" cy="12" r="23" transform="rotate(-90 12 12)" />
+          <g id="rays"></g>
+          <g transform="translate(12 12) scale(0.95) translate(-12 -12)"><path id="ic" /></g>
+        </svg>
+        <div id="lab"><div class="lw" id="lw0" data-library-copy="copy1">Inbox</div><div class="lw" id="lw1" data-library-copy="copy2">Answered</div><div class="lw" id="lw2" data-library-copy="copy3">Booked</div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(MorphSVGPlugin, DrawSVGPlugin);
+        // Each icon flattened to ONE compound path so MorphSVG can carry it shape to shape.
+        // Shapes from lucide-static 1.48.0 (mail, check, calendar-check), ISC License, Lucide Icons and Contributors
+        const MAIL = "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 7l-8.991 5.727a2 2 0 0 1-2.009 0L2 7";
+        const CHECK = "M3.5 12.5 9.5 18.5 20.5 5.5";
+        const CAL = "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M3 9h18 M8 1.5v3 M16 1.5v3 M9 15l2 2 4-4";
+        const ic = document.getElementById("ic");
+        ic.setAttribute("d", MAIL);
+        const rays = document.getElementById("rays");
+        const rayEls = Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2;
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("class", "ray");
+          l.setAttribute("x1", 12 + Math.cos(a) * 28); l.setAttribute("y1", 12 + Math.sin(a) * 28);
+          l.setAttribute("x2", 12 + Math.cos(a) * 34); l.setAttribute("y2", 12 + Math.sin(a) * 34);
+          rays.appendChild(l); return l;
+        });
+        const tl = gsap.timeline({ paused: true });
+        const burst = (at) => {
+          tl.fromTo(rayEls, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%", duration: 0.18, ease: "power2.out" }, at);
+          tl.to(rayEls, { drawSVG: "100% 100%", duration: 0.3, ease: "power2.in" }, at + 0.18);
+        };
+        const swapLabel = (from, to, at) => {
+          tl.fromTo(from, { yPercent: 0 }, { yPercent: -110, duration: 0.45, ease: "expo.inOut", immediateRender: false }, at);
+          tl.fromTo(to, { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "expo.inOut" }, at);
+        };
+        gsap.set(["#lw1", "#lw2"], { yPercent: 110 });
+        gsap.set(rayEls, { drawSVG: "0% 0%" });
+        // in: disc pops from nothing, ring + arc draw around, the mail icon draws itself
+        tl.fromTo("#disc", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.6, ease: "back.out(1.7)" }, 0.05);
+        tl.fromTo("#ring", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "power2.inOut" }, 0.2);
+        tl.fromTo("#arc", { drawSVG: "0% 0%" }, { drawSVG: "0% 22%", duration: 0.6, ease: "power2.out" }, 0.35);
+        tl.fromTo(ic, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.75, ease: "power2.inOut" }, 0.3);
+        tl.fromTo("#lw0", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.55);
+        // the arc travels a third of the ring for each step, like a progress dial
+        tl.to("#arc", { drawSVG: "33% 55%", duration: 0.6, ease: "power3.inOut" }, 1.5);
+        tl.to("#arc", { drawSVG: "66% 100%", duration: 0.6, ease: "power3.inOut" }, 2.8);
+        // mail -> check
+        tl.to("#mark", { scale: 0.9, duration: 0.15, ease: "power2.in" }, 1.4);
+        tl.to(ic, { morphSVG: { shape: CHECK, type: "rotational" }, duration: 0.55, ease: "power3.inOut" }, 1.5);
+        tl.to(ic, { attr: { "stroke-width": 2.4 }, stroke: "#fcbc04", duration: 0.4, ease: "power2.out" }, 1.55);
+        tl.to("#mark", { scale: 1.06, duration: 0.25, ease: "power2.out" }, 1.55);
+        tl.to("#mark", { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, 1.8);
+        tl.to("#disc", { attr: { fill: "#1666ba" }, duration: 0.3 }, 1.6);
+        burst(1.95);
+        swapLabel("#lw0", "#lw1", 1.55);
+        // check -> calendar
+        tl.to("#mark", { scale: 0.9, duration: 0.15, ease: "power2.in" }, 2.7);
+        tl.to(ic, { morphSVG: { shape: CAL, type: "rotational" }, duration: 0.6, ease: "power3.inOut" }, 2.8);
+        tl.to(ic, { attr: { "stroke-width": 1.5 }, stroke: "#ffffff", duration: 0.4, ease: "power2.out" }, 2.85);
+        tl.to("#mark", { scale: 1.06, duration: 0.25, ease: "power2.out" }, 2.85);
+        tl.to("#mark", { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.5)" }, 3.1);
+        tl.to("#disc", { attr: { fill: "#08488f" }, duration: 0.3 }, 2.9);
+        burst(3.25);
+        swapLabel("#lw1", "#lw2", 2.85);
+        // out
+        tl.to(ic, { drawSVG: "100% 100%", duration: 0.45, ease: "power2.in" }, 4.6);
+        tl.to(["#ring", "#arc"], { drawSVG: "100% 100%", duration: 0.45, ease: "power2.in" }, 4.65);
+        tl.to("#disc", { scale: 0, duration: 0.4, ease: "back.in(1.7)" }, 4.85);
+        tl.to("#lw2", { yPercent: 110, duration: 0.4, ease: "expo.in" }, 4.7);
+        tl.set({}, {}, 5.4);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

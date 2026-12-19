@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Renewal","default":"Renewal"},{"id":"copy2","type":"string","label":"Text: season,","default":"season,"},{"id":"copy3","type":"string","label":"Text: handled.","default":"handled."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Word Punch</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <script src="vendor/CustomEase.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #block { position: absolute; left: 150px; top: 210px; }
+      #l1 { font-size: 132px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; color: #fff; white-space: nowrap; text-shadow: 0 8px 40px rgba(4, 11, 24, 0.45); }
+      #l1 .w { display: inline-block; will-change: transform; }
+      #l2wrap { position: relative; display: inline-block; margin-top: 26px; padding: 14px 40px 26px 34px; }
+      #slab { position: absolute; inset: 0; background: #08488f; transform-origin: 0 50%; }
+      #edge { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: #fcbc04; transform-origin: 50% 100%; }
+      #l2 { position: relative; font-size: 190px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #fcbc04; white-space: nowrap; }
+      #l2 .c { display: inline-block; will-change: transform; }
+      .tick { position: absolute; width: 26px; height: 7px; background: #fcbc04; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="block">
+          <div id="l1"><span class="w" id="w1" data-library-copy="copy1">Renewal</span> <span class="w" id="w2" data-library-copy="copy2">season,</span></div>
+          <div id="l2wrap"><div id="slab"></div><div id="edge"></div><div id="l2" data-library-copy="copy3">handled.</div></div>
+        </div>
+        <div id="ticks"></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText, CustomEase);
+        CustomEase.create("slam", "M0,0 C0.08,0.6 0.12,1.06 0.32,1.04 0.5,1.02 0.6,1 1,1");
+        const tl = gsap.timeline({ paused: true });
+        const block = document.getElementById("block");
+        const w1 = document.getElementById("w1"), w2 = document.getElementById("w2");
+        const slab = document.getElementById("slab"), edge = document.getElementById("edge");
+        const split = SplitText.create("#l2", { type: "chars", charsClass: "c" });
+
+        // impact sparks: 8 gold dashes that burst from the slab's top-left corner
+        const ticks = document.getElementById("ticks");
+        const sparks = Array.from({ length: 8 }, (_, i) => {
+          const d = document.createElement("div"); d.className = "tick"; ticks.appendChild(d);
+          Object.assign(d.style, { left: "160px", top: "372px" });
+          const a = (-150 + i * 22) * Math.PI / 180;
+          return { d, x: Math.cos(a) * (130 + (i % 3) * 40), y: Math.sin(a) * (130 + (i % 3) * 40), r: -150 + i * 22 };
+        });
+
+        // 1. "Renewal" slams down from huge (camera-close) to size
+        tl.fromTo(w1, { scale: 3.4, xPercent: -30, yPercent: -40, opacity: 0, transformOrigin: "20% 60%" }, { scale: 1, xPercent: 0, yPercent: 0, opacity: 1, duration: 0.42, ease: "slam" }, 0.1);
+        tl.fromTo(block, { y: 0 }, { y: 10, duration: 0.06, ease: "power1.out", yoyo: true, repeat: 3 }, 0.42);
+        // 2. "season," whips in from past the right edge with a skew
+        tl.fromTo(w2, { x: 1500, skewX: -28 }, { x: 0, skewX: 0, duration: 0.5, ease: "expo.out" }, 0.62);
+        tl.fromTo(w2, { scaleX: 1 }, { scaleX: 1.08, duration: 0.08, yoyo: true, repeat: 1, ease: "power1.out", transformOrigin: "0% 50%" }, 0.88);
+        // 3. slab and edge wipe in, then "handled." chars drop in like stamps
+        tl.fromTo(edge, { scaleY: 0 }, { scaleY: 1, duration: 0.22, ease: "expo.out" }, 1.15);
+        tl.fromTo(slab, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 1.25);
+        tl.fromTo(split.chars, { y: -260, rotation: (i) => (i % 2 ? 14 : -14), opacity: 0 }, { y: 0, rotation: 0, opacity: 1, duration: 0.5, ease: "back.out(2.2)", stagger: 0.045 }, 1.35);
+        // 4. the payoff hit: whole block jolts, sparks fly
+        tl.fromTo(block, { x: 0 }, { x: -12, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, 1.82);
+        sparks.forEach((s, i) => {
+          tl.fromTo(s.d, { x: 0, y: 0, rotation: s.r, scaleX: 0.2, opacity: 1 }, { x: s.x, y: s.y, scaleX: 1.6, opacity: 0, duration: 0.55, ease: "expo.out", immediateRender: false }, 1.84 + i * 0.008);
+        });
+        // 5. hold, then everything exits past the left edge
+        tl.to([w1, w2], { x: -1900, skewX: 24, duration: 0.55, ease: "expo.in", stagger: 0.06 }, 3.7);
+        tl.to(split.chars, { y: -40, opacity: 0, duration: 0.3, ease: "power2.in", stagger: 0.02 }, 3.75);
+        tl.to(slab, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.45, ease: "expo.in" }, 3.9);
+        tl.to(edge, { scaleY: 0, duration: 0.25, ease: "expo.in" }, 4.2);
+        tl.set({}, {}, 4.6);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "x": 46,
+  "y": 38,
+  "width": 340,
+  "height": 420,
+  "color": "#fcbc04",
+  "thickness": 8,
+  "corner": 34,
+  "pulses": 2,
+  "hold": 1.5,
+  "exit": true,
+  "captionSafe": true
+}

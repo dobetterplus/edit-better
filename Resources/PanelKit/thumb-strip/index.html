@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"images","type":"string","label":"Thumbnails, separated by | (paths inside this template folder, e.g. assets/img/1.jpg; up to 16; repeated to fill the strip)","default":"assets/img/th-m1.jpg|assets/img/th-m2.jpg|assets/img/th-m3.jpg|assets/img/th-m4.jpg|assets/img/th-m5.jpg|assets/img/th-m6.jpg|assets/img/th-f1.jpg|assets/img/th-f2.jpg","placeholder":"assets/img/a.jpg|assets/img/b.jpg"},{"id":"y","type":"number","label":"Top of the strip, percent of frame height. -1 = automatic: just above the caption line (57.4) while captionSafe is on, Trailer B\u2019s own spot along the bottom (78.5) when it is off","default":-1,"min":-1,"max":100,"step":0.1,"unit":"%"},{"id":"tileHeight","type":"number","label":"Thumbnail height, px (Trailer B: 160; width follows at 16:9)","default":160,"min":60,"max":400,"step":1,"unit":"px"},{"id":"speed","type":"number","label":"Scroll speed, px per second (Trailer B: 430)","default":430,"min":0,"max":3000,"step":5,"unit":"px/s"},{"id":"hold","type":"number","label":"Seconds the strip scrolls before it drops away (Trailer B: 2.55)","default":2.55,"min":0,"max":600,"step":0.05,"unit":"s"},{"id":"exit","type":"boolean","label":"Drop away at the end (Trailer B)","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Thumbnail Strip</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #band { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: 842px; overflow: hidden; }
+      #strip { position: absolute; left: 0; display: flex; }
+      #strip img { display: block; flex: none; object-fit: cover; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="band"><div id="strip" data-layout-allow-overflow></div></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Scrolling Thumbnail Strip (Trailer B, outro.html, lifted) =================
+      // Lines 22-23: 284 x 160 thumbnails, 22 px apart, square, shadow 0 16px 40px rgba(1,14,30,0.45).
+      // Lines 68-71: the strip rises 260 px while sliding 1100 px left (0.9 s, power3.out), scrolls left at a
+      // steady 430 px/s, then drops 320 px (0.45 s, power3.in) while still scrolling.
+      // B's strip sat at y 848, inside the caption zone. Here it sits above the caption line and rises out of it /
+      // drops back behind it (the band is cut at y 842), so the bottom 22% stays clear. With captionSafe off it goes
+      // back to B's own spot and rises from the frame bottom.
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const DEFAULT_IMAGES = ["assets/img/th-m1.jpg", "assets/img/th-m2.jpg", "assets/img/th-m3.jpg", "assets/img/th-m4.jpg", "assets/img/th-m5.jpg", "assets/img/th-m6.jpg", "assets/img/th-f1.jpg", "assets/img/th-f2.jpg"];
+      function parseList(v) {
+        let a = null;
+        if (Array.isArray(v)) a = v;
+        else {
+          const s = String(v == null ? "" : v).trim();
+          if (s.startsWith("[")) { try { const j = JSON.parse(s); if (Array.isArray(j)) a = j; } catch (e) {} }
+          if (!a) a = s.split(/\s*(?:\||\n)\s*/);
+        }
+        a = a.map((x) => String(x && x.url ? x.url : x).trim()).filter(Boolean).slice(0, 16);
+        return a.length ? a : DEFAULT_IMAGES;
+      }
+
+      // ---------- knobs ----------
+      const IMGS = parseList(V.images);
+      const H = num(V.tileHeight, 60, 400, 160);
+      const K = H / 160;                                   // everything scales with the thumbnail height
+      const W = 284 * K, GAP = 22 * K;
+      const SPEED = num(V.speed, 0, 3000, 430);
+      const HOLD = num(V.hold, 0, 600, 2.55);
+      const EXIT = bool(V.exit, true);
+      // the strip and its soft shadow (16 + 40 px at B's size) end above the caption line
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const YK = num(V.y, -1, 100, -1);
+      const TOP = CAPTION_SAFE
+        ? Math.max(EDGE, Math.min(YK < 0 ? 620 : YK / 100 * FH, CAPTION_TOP - 4 - H - 52 * K))
+        : Math.max(EDGE, Math.min(YK < 0 ? 848 : YK / 100 * FH, FH - EDGE - H));     // B: 848 px down, rising from the frame bottom
+      document.getElementById("band").style.height = (CAPTION_SAFE ? CAPTION_TOP : FH) + "px";
+
+      // ---------- build: enough thumbnails, repeated, to cover the whole run ----------
+      const ENTRY = 0.9, DROP = 0.45;
+      const T_EXIT = ENTRY + HOLD;
+      const RUN = 1100 * K + SPEED * (HOLD + (EXIT ? DROP : 0));
+      const count = Math.ceil((FW + RUN + W) / (W + GAP)) + 1;
+      const strip = document.getElementById("strip");
+      Object.assign(strip.style, { top: TOP + "px", height: H + "px", gap: GAP + "px" });
+      for (let i = 0; i < count; i++) {
+        const im = document.createElement("img");
+        im.src = IMGS[i % IMGS.length]; im.alt = "";
+        Object.assign(im.style, { width: W + "px", height: H + "px", boxShadow: `0 ${16 * K}px ${40 * K}px rgba(1,14,30,0.45)` });
+        strip.appendChild(im);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(strip, { x: 0, y: 260 * K }, { x: -1100 * K, y: 0, duration: ENTRY, ease: "power3.out" }, 0);
+      const linEnd = T_EXIT + (EXIT ? DROP : 0);
+      if (linEnd > ENTRY) tl.fromTo(strip, { x: -1100 * K }, { x: -1100 * K - SPEED * (linEnd - ENTRY), duration: linEnd - ENTRY, ease: "none", immediateRender: false }, ENTRY);
+      if (EXIT) tl.fromTo(strip, { y: 0 }, { y: 320 * K, duration: DROP, ease: "power3.in", immediateRender: false }, T_EXIT);
+      tl.set({}, {}, EXIT ? T_EXIT + DROP + 1 / 30 : T_EXIT);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

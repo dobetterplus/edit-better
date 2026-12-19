@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"beamStrength","type":"number","label":"Brightness","default":1,"min":0,"max":2.5,"step":0.05},{"id":"beamAngle","type":"number","label":"Light angle","default":-28,"min":-70,"max":70,"step":1,"unit":"deg"},{"id":"driftSpeed","type":"number","label":"Drift speed","default":3,"min":0,"max":10,"step":0.1},{"id":"goldTint","type":"number","label":"Gold tint","default":0,"min":0,"max":1,"step":0.05}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Navy Light Shaft</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+      #headline {
+        position: absolute; left: 0; right: 0; text-align: center; color: #fff; display: none;
+        font-family: Sora, sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1.06;
+        -webkit-font-smoothing: antialiased;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="15" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <canvas id="bg"></canvas>
+        <div id="headline"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Navy Light Shaft =================
+      // The dobetter.plus page background, rebuilt for video. Every number below is the website's own:
+      //   ~/Projects/DoBetter Site/site/site.css lines 2-27  (colors, two body radial gradients, edge vignette)
+      //   ~/Projects/DoBetter Site/site/site.js  "depth" block (the `beams` array: one wide soft spotlight + its hot core,
+      //   added together with 'lighter', swaying side to side with sin(t) * drift)
+      // Drawn pixel by pixel in floating point (not with canvas gradients) so the dark ramps can be dithered with a
+      // little grain instead of banding at 8 bits. The site's look and the math are the same as the browser's.
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 };
+      const FW = EB.W, FH = EB.H;
+      const CAPTION_TOP = FH * 0.78;   // bottom 22% stays clear for burned-in captions
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+
+      // ---------- knobs ----------
+      const STRENGTH = num(V.beamStrength, 0, 2.5, 1);
+      const ANGLE = num(V.beamAngle, -70, 70, -28);
+      const DRIFT = num(V.driftSpeed, 0, 10, 3);
+      const STARS = bool(V.stars, false);
+      const GOLD = num(V.goldTint, 0, 1, 0);
+      const GRAIN = num(V.grain, 0, 5, 1.6);
+      const LOOP = 15; // One authored loop; copies go end to end on the timeline.
+      const HEADLINE = ""; // Background only: no headline control.
+      const HSIZE = num(V.headlineSize, 40, 320, 150);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const FPS = 30;
+
+      // ---------- the website's values ----------
+      const DEEP = [4, 11, 24];                                   // --deep #040b18 (body background)
+      const RADIALS = [                                           // body background-image, bottom layer first
+        { cx: -0.05, cy: 0.60, rx: 1100, ry: 800, color: [8, 72, 143],  alpha: 0.18, stop: 0.65 },   // navy #08488f, left
+        { cx: 0.80,  cy: 0.10, rx: 1400, ry: 900, color: [22, 102, 186], alpha: 0.20, stop: 0.65 },  // blue #1666ba, top right
+      ];
+      // body::before: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%)
+      const VIG = { cx: 0.5, cy: 0.45, rx: 1.2, ry: 0.9, from: 0.55, alpha: 0.55 };
+      const GOLD_RGB = [252, 188, 4];                             // --gold #fcbc04
+      const BEAMS = [                                             // site.js `beams` (W = frame width)
+        { width: 0.78, along: 0.36, alpha: 0.19, color: [120, 175, 240], gold: 0 },   // main: one massive distant spotlight
+        { width: 0.34, along: 0.40, alpha: 0.13, color: [190, 215, 250], gold: 1 },   // hot core of the same beam
+      ].map(b => ({ ...b,
+        // gold tint warms only the hot core (a faint gold veil over the whole navy beam reads olive, tested 10/10),
+        // and lifts it a little so the warmth reads at all; 0 = the website exactly
+        alpha: b.alpha * (1 + 2 * GOLD * b.gold),
+        color: b.color.map((c, i) => c + (GOLD_RGB[i] - c) * GOLD * b.gold) }));
+      // Site sway = sin(t ms * 0.00005) * 70 px: top speed 3.5 px/s at 1920 wide. Here the sway makes exactly one
+      // cycle per loop (so the last frame meets the first), with its top speed = driftSpeed x the site's.
+      const SWAY = DRIFT * 3.5 * (FW / 1920) * LOOP / (2 * Math.PI);
+
+      // ---------- canvas at full output resolution ----------
+      const cv = document.getElementById("bg");
+      const DPR = Math.max(1, window.devicePixelRatio || 1);
+      const PW = Math.round(FW * EB.s * DPR), PH = Math.round(FH * EB.s * DPR);
+      const K = 1 / (EB.s * DPR);                                 // pixel -> stage px
+      cv.width = PW; cv.height = PH;
+      cv.style.width = FW + "px"; cv.style.height = FH + "px";
+      const ctx = cv.getContext("2d");
+      const img = ctx.createImageData(PW, PH);
+      const out = img.data;
+      for (let i = 3; i < out.length; i += 4) out[i] = 255;
+
+      // static layer: --deep + the two radials + the vignette, in float (the browser composites in sRGB, so do we)
+      const base = new Float32Array(PW * PH * 3);
+      const uRow = new Float32Array(PH);                          // beam coordinate (perpendicular to the beam) at x = 0
+      const ang = ANGLE * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+      for (let j = 0; j < PH; j++) {
+        const y = (j + 0.5) * K, dy = y - FH / 2;
+        uRow[j] = sa * dy - ca * (FW / 2);
+        for (let i = 0; i < PW; i++) {
+          const x = (i + 0.5) * K;
+          let r = DEEP[0], g = DEEP[1], b = DEEP[2];
+          for (const R of RADIALS) {
+            const d = Math.hypot((x - R.cx * FW) / R.rx, (y - R.cy * FH) / R.ry);
+            if (d < R.stop) { const a = R.alpha * (1 - d / R.stop); r += (R.color[0] - r) * a; g += (R.color[1] - g) * a; b += (R.color[2] - b) * a; }
+          }
+          const dv = Math.hypot((x - VIG.cx * FW) / (VIG.rx * FW), (y - VIG.cy * FH) / (VIG.ry * FH));
+          if (dv > VIG.from) { const a = 1 - VIG.alpha * Math.min(1, (dv - VIG.from) / (1 - VIG.from)); r *= a; g *= a; b *= a; }
+          const k = (j * PW + i) * 3;
+          base[k] = r; base[k + 1] = g; base[k + 2] = b;
+        }
+      }
+
+      // stars (off by default; the website has none): faint, fixed, each twinkles a whole number of times per loop
+      const stars = [];
+      if (STARS) {
+        let seed = 9127;
+        const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+        for (let n = 0; n < 170; n++) {
+          stars.push({ x: rnd() * FW, y: rnd() * FH, r: 0.55 + rnd() * rnd() * 1.3, a: 0.10 + rnd() * rnd() * 0.45,
+                       cyc: 1 + Math.floor(rnd() * 3), ph: rnd() * Math.PI * 2, tw: 0.35 + rnd() * 0.5 });
+        }
+      }
+      const starBuf = STARS ? new Float32Array(PW * PH) : null;
+
+      // the beam's cross-section, exactly the site's gradient stops: 0 -> .45a -> a -> .45a -> 0 at 0/.35/.5/.65/1
+      function profile(v) {
+        if (v <= 0 || v >= 1) return 0;
+        if (v > 0.5) v = 1 - v;
+        return v < 0.35 ? 0.45 * v / 0.35 : 0.45 + 0.55 * (v - 0.35) / 0.15;
+      }
+
+      // grain: seeded per frame, so frame N and frame 0 of the next pass have the same statistics
+      let gs = 1;
+      const rand = () => { gs ^= gs << 13; gs ^= gs >>> 17; gs ^= gs << 5; return (gs >>> 0) / 4294967296; };
+
+      function draw(t) {
+        const ph = 2 * Math.PI * (t / LOOP);
+        const sway = Math.sin(ph) * SWAY;
+        const beams = BEAMS.map(b => ({ off: (b.along - 0.5) * FW + sway, w: b.width * FW, a: b.alpha * STRENGTH, c: b.color }));
+        if (STARS) {
+          starBuf.fill(0);
+          for (const s of stars) {
+            const a = s.a * (1 - s.tw * 0.5 * (1 + Math.sin(ph * s.cyc + s.ph)));
+            const px = s.x / K, py = s.y / K, rad = s.r / K, R2 = Math.ceil(rad * 3);
+            for (let yy = Math.max(0, Math.floor(py) - R2); yy <= Math.min(PH - 1, Math.floor(py) + R2); yy++)
+              for (let xx = Math.max(0, Math.floor(px) - R2); xx <= Math.min(PW - 1, Math.floor(px) + R2); xx++) {
+                const d2 = ((xx + 0.5 - px) ** 2 + (yy + 0.5 - py) ** 2) / (rad * rad);
+                starBuf[yy * PW + xx] += a * Math.exp(-d2);
+              }
+          }
+        }
+        const frame = Math.round(t * FPS) % Math.max(1, Math.round(LOOP * FPS));
+        gs = (frame * 2654435761 + 1013904223) >>> 0 || 1;
+        const G = GRAIN * 0.7071;   // two uniforms summed: triangular, sd ~ GRAIN * 0.41
+        const b0 = beams[0], b1 = beams[1];
+        for (let j = 0; j < PH; j++) {
+          const u0 = uRow[j];
+          for (let i = 0; i < PW; i++) {
+            const u = u0 + ca * (i + 0.5) * K;    // perpendicular distance from the frame centre, rotated frame
+            const a0 = b0.a * profile((u - b0.off) / b0.w + 0.5);
+            const a1 = b1.a * profile((u - b1.off) / b1.w + 0.5);
+            const A = Math.min(1, a0 + a1);
+            const p = j * PW + i, k = p * 3, o = p * 4;
+            let r = base[k], g = base[k + 1], b = base[k + 2];
+            if (STARS) { const s = starBuf[p]; if (s > 0) { const q = Math.min(1, s); r += (205 - r) * q; g += (222 - g) * q; b += (255 - b) * q; } }
+            // 'lighter' between the beams, then source-over onto the page
+            const ia = 1 - A;
+            r = b0.c[0] * a0 + b1.c[0] * a1 + r * ia;
+            g = b0.c[1] * a0 + b1.c[1] * a1 + g * ia;
+            b = b0.c[2] * a0 + b1.c[2] * a1 + b * ia;
+            if (G > 0) { const n = (rand() + rand() - 1) * G * 2; r += n; g += n; b += n; }
+            out[o] = r + 0.5; out[o + 1] = g + 0.5; out[o + 2] = b + 0.5;   // Uint8Clamped rounds + clamps
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      // headline (optional): Sora 600, the site's headline weight and tracking, centred in the frame above the caption zone
+      const hl = document.getElementById("headline");
+      if (HEADLINE) {
+        hl.textContent = HEADLINE;
+        hl.style.display = "block";
+        hl.style.fontSize = HSIZE + "px";
+        const bottom = CAPTION_SAFE ? CAPTION_TOP : FH;
+        hl.style.top = (bottom / 2) + "px";
+        hl.style.transform = "translateY(-50%)";
+      }
+
+      // one paused timeline; a clock tween redraws on every seek. t = LOOP is identical to t = 0.
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: LOOP, duration: LOOP, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

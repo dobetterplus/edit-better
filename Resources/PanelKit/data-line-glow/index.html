@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"values","type":"string","label":"Chart values, separated by commas","default":"8,14,11,22,19,31,28,44,52,70"},{"id":"amount","type":"number","label":"Saved, in thousands","default":284,"min":0,"max":1000000,"step":1},{"id":"copy2","type":"string","label":"Text: saved, year to date","default":"saved, year to date"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Glowing Line Chart</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #chart { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+      .grid { stroke: rgba(255, 255, 255, 0.28); stroke-width: 2; }
+      #line { fill: none; stroke: #fcbc04; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+      #area { fill: url(#ag); }
+      #dot { fill: #fcbc04; }
+      #dotcore { fill: #fff; }
+      .ring { fill: none; stroke: #fcbc04; stroke-width: 4; opacity: 0; }
+      #glow { fill: #fcbc04; filter: url(#blur); }
+      #readout { position: absolute; left: 1340px; top: 150px; text-align: left; white-space: nowrap; }
+      #num { font-size: 120px; font-weight: 800; letter-spacing: -0.04em; color: #fff; line-height: 1; text-shadow: 0 8px 40px rgba(4, 11, 24, 0.5); font-variant-numeric: tabular-nums; }
+      #cap { font-size: 32px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #fcbc04; margin-top: 10px; overflow: hidden; }
+      #cap span { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="chart" viewBox="0 0 1920 1080">
+          <defs>
+            <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1666ba" stop-opacity="0.75" /><stop offset="1" stop-color="#08488f" stop-opacity="0" /></linearGradient>
+            <filter id="blur" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="16" /></filter>
+            <clipPath id="reveal"><rect id="rv" x="300" y="100" width="1000" height="700" /></clipPath>
+          </defs>
+          <g id="grids"></g>
+          <path id="area" clip-path="url(#reveal)" />
+          <path id="line" />
+          <circle id="glow" r="34" />
+          <circle class="ring" id="r1" r="20" /><circle class="ring" id="r2" r="20" />
+          <circle id="dot" r="20" /><circle id="dotcore" r="8" />
+        </svg>
+        <div id="readout"><div id="num">$0K</div><div id="cap"><span data-library-copy="copy2">saved, year to date</span></div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(DrawSVGPlugin);
+        // chart box: x 300..1260, y 220..700 (bottom of plot = 700, caption zone clear)
+        const X0 = 300, X1 = 1260, Y0 = 220, Y1 = 700;
+        const V = String(EB_VALUES.values??"8,14,11,22,19,31,28,44,52,70").split(",").map(Number);
+        if(V.length<2||V.length>30||V.some(v=>!Number.isFinite(v)||v<0))throw Error("Enter 2 to 30 nonnegative chart values, separated by commas");
+        const MAXV = Math.max(75,...V);
+        const pts = V.map((v, i) => [X0 + (i / (V.length - 1)) * (X1 - X0), Y1 - (v / MAXV) * (Y1 - Y0)]);
+        // smooth path (Catmull-Rom to cubic Bezier)
+        let d = `M${pts[0][0]},${pts[0][1]}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+          const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+          d += ` C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`;
+        }
+        document.getElementById("line").setAttribute("d", d);
+        document.getElementById("area").setAttribute("d", d + ` L${X1},${Y1} L${X0},${Y1} Z`);
+        const g = document.getElementById("grids");
+        const gl = [0, 1, 2, 3].map((k) => {
+          const y = Y1 - k * (Y1 - Y0) / 3;
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("class", "grid"); l.setAttribute("x1", X0 - 20); l.setAttribute("x2", X1 + 20); l.setAttribute("y1", y); l.setAttribute("y2", y);
+          if (k === 0) { l.style.stroke = "#fff"; l.style.strokeWidth = 4; }
+          g.appendChild(l); return l;
+        });
+        const [ex, ey] = pts[pts.length - 1];
+        ["glow", "r1", "r2", "dot", "dotcore"].forEach((id) => { const c = document.getElementById(id); c.setAttribute("cx", ex); c.setAttribute("cy", ey); });
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo(gl, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.7, ease: "expo.inOut", stagger: 0.07 }, 0.05);
+        // the line draws while the area under it is unveiled left to right in step
+        const DRAW = 1.8;
+        tl.fromTo("#line", { drawSVG: "0%" }, { drawSVG: "100%", duration: DRAW, ease: "power1.inOut" }, 0.45);
+        tl.fromTo("#rv", { attr: { width: 0 } }, { attr: { width: X1 - X0 + 2 }, duration: DRAW, ease: "power1.inOut" }, 0.45);
+        // end dot lands, glows, sends two pulse rings out
+        const TE = 0.45 + DRAW;
+        tl.fromTo(["#dot", "#dotcore"], { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.45, ease: "back.out(3)" }, TE - 0.05);
+        tl.fromTo("#glow", { scale: 0, opacity: 0, transformOrigin: "50% 50%" }, { scale: 1.6, opacity: 0.9, duration: 0.5, ease: "power2.out" }, TE);
+        tl.to("#glow", { keyframes: [{ scale: 1.1, opacity: 0.55, duration: 0.6, ease: "sine.inOut" }, { scale: 1.6, opacity: 0.9, duration: 0.6, ease: "sine.inOut" }] }, TE + 0.5);
+        ["#r1", "#r2"].forEach((r, k) => {
+          tl.fromTo(r, { scale: 1, opacity: 1, transformOrigin: "50% 50%" }, { scale: 4.2, opacity: 0, duration: 0.9, ease: "power2.out", repeat: 1, immediateRender: false }, TE + 0.1 + k * 0.45);
+        });
+        // readout counts up as the line climbs
+        const c = { v: 0 }, num = document.getElementById("num");
+        tl.fromTo(c, { v: 0 }, { v: Number(EB_VALUES.amount??284), duration: DRAW, ease: "power1.in", onUpdate: () => { num.textContent = "$" + Math.round(c.v) + "K"; } }, 0.45);
+        tl.fromTo("#readout", { x: 800 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0.4);
+        tl.fromTo("#cap span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, TE);
+        tl.to("#num", { keyframes: [{ scale: 1.08, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }], transformOrigin: "0% 100%" }, TE);
+        // exit: line undraws back toward the start, everything else follows
+        tl.to("#line", { drawSVG: "0%", duration: 0.6, ease: "power2.in" }, 4.6);
+        tl.to("#rv", { attr: { width: 0 }, duration: 0.6, ease: "power2.in" }, 4.6);
+        tl.to(["#dot", "#dotcore", "#glow"], { scale: 0, duration: 0.3, ease: "back.in(2)" }, 4.6);
+        tl.to(gl, { drawSVG: "100% 100%", duration: 0.5, ease: "expo.in", stagger: 0.05 }, 4.75);
+        tl.to("#readout", { x: 700, duration: 0.5, ease: "expo.in" }, 4.7);
+        tl.set({}, {}, 5.4);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

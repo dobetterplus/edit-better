@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"number","type":"number","label":"First number","default":47,"min":0,"max":99,"step":1},{"id":"secondNumber","type":"number","label":"Second number","default":0,"min":0,"max":9,"step":1},{"id":"copy1","type":"string","label":"Text: emails.","default":"emails."},{"id":"copy2","type":"string","label":"Text: missed.","default":"missed."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Odometer</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      .stat { position: absolute; display: flex; align-items: flex-end; gap: 34px; }
+      #s1 { left: 170px; top: 120px; }
+      #s2 { left: 170px; top: 430px; }
+      .num { display: flex; font-size: 270px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+      .col { position: relative; height: 1em; width: 0.66em; overflow: hidden; }
+      .strip { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+      .strip div { height: 1em; text-align: center; }
+      #s1 .num { color: #fcbc04; }
+      #s2 .num { color: #fff; }
+      .label { font-size: 92px; font-weight: 700; letter-spacing: -0.02em; color: #fff; white-space: nowrap; padding-bottom: 26px; overflow: hidden; }
+      .label span { display: inline-block; will-change: transform; }
+      .plate { position: absolute; background: #08488f; transform-origin: 0 50%; }
+      #p1 { left: 120px; top: 105px; width: 980px; height: 300px; }
+      #p2 { left: 120px; top: 415px; width: 980px; height: 300px; background: #040b18; }
+      #u2 { position: absolute; left: 384px; top: 686px; width: 400px; height: 14px; background: #fcbc04; transform-origin: 0 50%; }
+      .edge { position: absolute; left: 120px; width: 14px; background: #fcbc04; transform-origin: 50% 0; }
+      #e1 { top: 105px; height: 300px; }
+      #e2 { top: 415px; height: 300px; background: #1666ba; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div class="plate" id="p1"></div><div class="edge" id="e1"></div>
+        <div class="plate" id="p2"></div><div class="edge" id="e2"></div>
+        <div class="stat" id="s1"><div class="num" id="n1"></div><div class="label"><span data-library-copy="copy1">emails.</span></div></div>
+        <div class="stat" id="s2"><div class="num" id="n2"></div><div class="label"><span data-library-copy="copy2">missed.</span></div></div>
+        <div id="u2"></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        // each digit column is a strip 0..9 repeated LOOPS times; the strip's y lands on the target digit
+        const LOOPS = 4, H = 270,number=Math.round(Number(EB_VALUES.number??47)),second=Math.round(Number(EB_VALUES.secondNumber??0));
+        function column(parent, digits) {
+          const col = document.createElement("div"); col.className = "col";
+          const strip = document.createElement("div"); strip.className = "strip";
+          digits.forEach((d) => { const c = document.createElement("div"); c.textContent = d; strip.appendChild(c); });
+          col.appendChild(strip); parent.appendChild(col);
+          return strip;
+        }
+        const seq = []; for (let l = 0; l < LOOPS; l++) for (let d = 0; d < 10; d++) seq.push(d);
+        const n1 = document.getElementById("n1"), n2 = document.getElementById("n2");
+        const tens = column(n1, seq), ones = column(n1, seq);
+        // "0 missed": counts DOWN, a strip 9..0 repeated, landing on the final 0
+        const down = []; for (let l = 0; l < LOOPS; l++) for (let d = 9; d >= 0; d--) down.push(d);
+        const zero = column(n2, down);
+
+        // numbers stay hidden until their plate arrives
+        tl.fromTo("#n1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.22);
+        tl.fromTo("#n2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 1.38);
+        // plates wipe in, edges drop
+        tl.fromTo("#e1", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "expo.out" }, 0.05);
+        tl.fromTo("#p1", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 0.12);
+        // row 1 spin: tens lands on 4 (after 2 loops), ones lands on 7 (after 3 loops). 
+        tl.fromTo(tens, { y: 0 }, { y: -(20 + Math.floor(number/10)) * H, duration: 1.5, ease: "power4.out" }, 0.25);
+        tl.fromTo(ones, { y: 0 }, { y: -(30 + number%10) * H, duration: 1.9, ease: "power4.out" }, 0.25);
+        tl.fromTo("#s1 .label span", { yPercent: 120 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 1.55);
+        // row 2
+        tl.fromTo("#e2", { scaleY: 0 }, { scaleY: 1, duration: 0.3, ease: "expo.out" }, 1.25);
+        tl.fromTo("#p2", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 1.32);
+        tl.fromTo(zero, { y: 0 }, { y: -(30 + 9-second) * H, duration: 1.6, ease: "back.out(1.1)" }, 1.4);
+        tl.fromTo("#s2 .label span", { yPercent: 120 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 2.6);
+        tl.fromTo("#u2", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.inOut" }, 2.95);
+        // exit: plates retract to the left, everything goes with them
+        tl.to(["#s1", "#s2"], { x: -1400, duration: 0.6, ease: "expo.in", stagger: 0.08 }, 4.9);
+        tl.to(["#p1", "#p2"], { scaleX: 0, duration: 0.55, ease: "expo.in", stagger: 0.08 }, 5.0);
+        tl.to("#u2", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.3, ease: "expo.in" }, 4.9);
+        tl.to(["#e1", "#e2"], { scaleY: 0, duration: 0.3, ease: "expo.in", stagger: 0.08 }, 5.4);
+        tl.set({}, {}, 5.9);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

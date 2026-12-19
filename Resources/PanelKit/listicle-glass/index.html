@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"items","type":"string","label":"List items, separated by |","default":"Intake|Triage|Draft|Follow-up","placeholder":"Intake|Triage|Draft|Send"},{"id":"heading","type":"string","label":"Heading (empty = none)","default":"What Claude handles"},{"id":"secondsPerItem","type":"number","label":"Seconds between items","default":1.2,"min":0.3,"max":60,"step":0.05,"unit":"s"},{"id":"itemTimes","type":"string","label":"Item land times, seconds from start, comma separated (overrides spacing)","default":"","placeholder":"0.8, 2.1, 3.4, 4.6"},{"id":"accent","type":"color","label":"Plus color","default":"#fcbc04"},{"id":"hold","type":"number","label":"Hold after last item","default":3,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Slide out at the end","default":true},{"id":"ebGlassMask","type":"boolean","label":"Glass shape pass (Edit Better sets this itself)","default":false}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Listicle (Glass)</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Sora", sans-serif; background: transparent; }
+      #stage { position: absolute; inset: 0; }
+      #stage div { position: absolute; }
+      /* Glass bodies (VENDOR.md "Glass titles"): Edit Better draws the glass itself, live over the picture beneath.
+         The normal render draws NO fill here; the shape pass (ebGlassMask) draws ONLY these, opaque. */
+      .pill { background: transparent; }
+      .txt { white-space: nowrap; line-height: 1; color: #ffffff; font-weight: 700; display: flex; align-items: center; }
+      .plus { display: block; filter: drop-shadow(0 2px 6px rgba(0, 15, 50, 0.55)); }
+      body.eb-glass-mask #stage * { visibility: hidden; }
+      body.eb-glass-mask #stage [data-eb-glass] { visibility: visible; background: #ffffff; }
+      body.eb-glass-mask #stage [data-eb-glass] * { visibility: hidden; }
+
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="stage"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // Look E "ice" glass list (Chris, 11/5): the layout is glass3d.py's, exactly, at 1920 x 1080 (X0 96, TOP 210,
+      // heading 64 tall + 18, slabs 96 tall + 18, items 55 px, heading 34 px, pads 36 / 44, capsule ends).
+      const SORA700 = [0.21,0.317,0.495,0.722,0.651,0.891,0.731,0.268,0.393,0.393,0.57,0.596,0.273,0.509,0.273,0.407,0.763,0.428,0.632,0.632,0.672,0.644,0.687,0.607,0.667,0.687,0.273,0.273,0.596,0.59,0.596,0.563,1.127,0.782,0.692,0.8,0.781,0.594,0.56,0.833,0.8,0.332,0.643,0.752,0.558,0.971,0.876,0.864,0.667,0.864,0.73,0.667,0.618,0.776,0.74,1.071,0.722,0.657,0.647,0.393,0.407,0.393,0.617,0.59,0.3,0.594,0.703,0.611,0.703,0.624,0.382,0.686,0.652,0.334,0.339,0.639,0.315,0.983,0.652,0.681,0.703,0.703,0.421,0.556,0.434,0.645,0.597,0.922,0.601,0.57,0.502,0.393,0.376,0.393,0.543]; // Sora Bold advance widths (em), ASCII 32-126: layout never waits on the font
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      // The shape pass: Edit Better renders the same timeline a second time with ebGlassMask on. Only the glass bodies show,
+      // filled, on a stage shrunk to half about the frame centre, so a pill up to half a frame past any edge stays whole.
+      const MASK = bool(V.ebGlassMask, false);
+      if (MASK) document.body.classList.add("eb-glass-mask");
+      function parseItems(v) {
+        let a = null;
+        if (Array.isArray(v)) a = v;
+        else {
+          const s = String(v == null ? "" : v).trim();
+          if (s.startsWith("[")) { try { const j = JSON.parse(s); if (Array.isArray(j)) a = j; } catch (e) {} }
+          if (!a) a = s.split(/\s*(?:\||\n|·)\s*/);
+        }
+        a = a.map((x) => String(x).replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 6);
+        return a.length ? a : ["Intake", "Triage", "Draft", "Follow-up"];
+      }
+      function parseTimes(v) {
+        if (Array.isArray(v)) return v.map(Number).filter(Number.isFinite);
+        const s = String(v == null ? "" : v).trim();
+        return s ? s.split(/[\s,;|]+/).map(Number).filter(Number.isFinite) : [];
+      }
+      function textW(s, size) { let w = 0; for (const ch of s) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? SORA700[c - 32] : 0.68); } return w * size; }
+      const ACCENT = (() => { let a = String(V.accent || "").trim(); if (/^[0-9a-f]{3,8}$/i.test(a)) a = "#" + a; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(a) ? a : "#fcbc04"; })();
+      const items = parseItems(V.items);
+      const heading = String(V.heading == null ? "What Claude handles" : V.heading).replace(/\s+/g, " ").trim();
+      const stage = document.getElementById("stage");
+      if (MASK) { stage.style.transformOrigin = (FW / 2) + "px " + (FH / 2) + "px"; stage.style.transform = "scale(0.5)"; }
+      function el(tag, cls, css, parent) {
+        const e = document.createElement(tag); if (cls) e.className = cls;
+        for (const k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k];
+        (parent || stage).appendChild(e); return e;
+      }
+      const X0 = 96, TOP = 210, HEADH = 64, HEADGAP = 18, SLABH = 96, GAP = 18, PAD0 = 36, PAD1 = 44, PLUS = 36, PLUSGAP = 24;
+      const MAXW = 860;   // widest pill: fully off frame it still fits the half-size shape pass
+      const n = items.length, hasHead = heading.length > 0;
+      let size = 55, hs = 34;
+      const longest = Math.max(...items.map((s) => textW(s, 1)));
+      size = Math.min(size, (MAXW - (PAD0 + PLUS + PLUSGAP + PAD1)) / longest);
+      if (hasHead) hs = Math.min(hs, (MAXW - 64) / textW(heading, 1));
+      const blockH = (hasHead ? HEADH + HEADGAP : 0) + n * SLABH + (n - 1) * GAP;
+      const top = Math.max(60, Math.min(TOP, 812 - blockH));   // never into the bottom caption zone
+      const plusSVG = (sz) => `<svg class="plus" width="${sz}" height="${sz}" viewBox="-50 -50 100 100"><path fill="${ACCENT}" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z"/></svg>`;
+      const pill = (y, w, h) => { const p = el("div", "pill", { left: X0, top: y, width: w, height: h, borderRadius: h / 2 }); p.setAttribute("data-eb-glass", ""); return p; };
+
+      const tl = gsap.timeline({ paused: true });
+      const IN = 0.7, OUT = 0.45, ins = [];
+      const away = (w) => -(X0 + w + 100);   // fully past the left frame edge, shadow included
+      if (hasHead) {
+        const w = Math.round(textW(heading, hs) + 2 * 26 + 12);
+        const p = pill(top, w, HEADH);
+        el("div", "txt", { left: 32, top: 0, height: HEADH, fontSize: hs, textShadow: "0 2px 6px rgba(0, 15, 50, 0.59)" }, p).textContent = heading;
+        ins.push({ p, w, t: 0 });
+      }
+      const spi = num(V.secondsPerItem, 0.3, 60, 1.2), given = parseTimes(V.itemTimes), times = [];
+      items.forEach((label, i) => {
+        let t = i < given.length ? given[i] : (i === 0 ? (hasHead ? 0.75 : 0.15) : times[i - 1] + spi);
+        if (i > 0) t = Math.max(t, times[i - 1] + 0.3);
+        times.push(Math.max(0, t));
+        const w = Math.round(PAD0 + PLUS + PLUSGAP + textW(label, size) + PAD1);
+        const y = top + (hasHead ? HEADH + HEADGAP : 0) + i * (SLABH + GAP);
+        const p = pill(y, w, SLABH);
+        el("div", "", { left: PAD0, top: SLABH / 2 - PLUS / 2, width: PLUS, height: PLUS }, p).innerHTML = plusSVG(PLUS);
+        el("div", "txt", { left: PAD0 + PLUS + PLUSGAP, top: 0, height: SLABH, fontSize: size, textShadow: "0 3px 6px rgba(0, 15, 50, 0.59)" }, p).textContent = label;
+        ins.push({ p, w, t: times[i] });
+      });
+      // In: each pill (glass and words together) comes from past the left frame edge, quick ease-out. No fades.
+      for (const k of ins) tl.fromTo(k.p, { x: away(k.w) }, { x: 0, duration: IN, ease: "power3.out", force3D: false }, k.t);
+      const exitAt = times[n - 1] + IN + num(V.hold, 0, 600, 3), doExit = bool(V.exit, true);
+      if (doExit) {   // Out: the reverse, bottom first, heading last
+        ins.slice().reverse().forEach((k, j) => {
+          tl.fromTo(k.p, { x: 0 }, { x: away(k.w), duration: OUT, ease: "power3.in", force3D: false, immediateRender: false }, exitAt + j * 0.06);
+        });
+      }
+      tl.set({}, {}, doExit ? exitAt + (ins.length - 1) * 0.06 + OUT + 0.1 : exitAt);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

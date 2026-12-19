@@ -1,0 +1,45 @@
+{
+  "purpose": "title",
+  "lengthMode": "fixed",
+  "minSeconds": 15,
+  "maxSeconds": 15,
+  "variables": [
+    {
+      "id": "beamStrength",
+      "type": "number",
+      "label": "Brightness",
+      "default": 1,
+      "min": 0,
+      "max": 2.5,
+      "step": 0.05
+    },
+    {
+      "id": "beamAngle",
+      "type": "number",
+      "label": "Light angle",
+      "default": -28,
+      "min": -70,
+      "max": 70,
+      "step": 1,
+      "unit": "deg"
+    },
+    {
+      "id": "driftSpeed",
+      "type": "number",
+      "label": "Drift speed",
+      "default": 3,
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+    },
+    {
+      "id": "goldTint",
+      "type": "number",
+      "label": "Gold tint",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ]
+}

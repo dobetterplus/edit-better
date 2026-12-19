@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"buttons","type":"string","label":"Which buttons, in click order: any of like, bell, subscribe, separated by commas","default":"like, bell, subscribe","placeholder":"like, bell, subscribe"},{"id":"position","type":"number","label":"Where the button row sits: percent of frame height from the top to the middle of the row (85 = bottom of frame; about 70 is the lowest when captionSafe is on)","default":85,"min":0,"max":100,"step":0.5,"unit":"%"},{"id":"side","type":"enum","label":"Side of frame","default":"center","options":[{"value":"left","label":"Left"},{"value":"center","label":"Center"},{"value":"right","label":"Right"}]},{"id":"clickTimes","type":"string","label":"Click times, seconds from the start, comma separated, one per button (empty = first click at 1.5 s, then 1 s apart)","default":"","placeholder":"1.5, 2.5, 3.5"},{"id":"fill","type":"color","label":"Button color before the click","default":"#a2c2e3"},{"id":"ink","type":"color","label":"Icon and text color before the click","default":"#08488f"},{"id":"clickedFill","type":"color","label":"Button color after the click","default":"#08488f"},{"id":"clickedInk","type":"color","label":"Icon, text, outline and + color after the click","default":"#a2c2e3"},{"id":"hold","type":"number","label":"Seconds the buttons stay up after the last click (0.75 minimum)","default":2.5,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Pop out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep out of the bottom 22% for burned-in captions (LinkedIn cuts); the cursor then comes in from the side","default":false},{"id":"subscribedLabel","type":"string","label":"Subscribe button text after the click","default":"Subscribed"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Subscribe Click</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Sora", sans-serif; background: transparent; }
+      #stage { position: absolute; inset: 0; }
+      .btn { position: absolute; visibility: hidden; } .abs { position: absolute; } .fill { position: absolute; inset: 0; }
+      .ring { position: absolute; inset: 0; border-style: solid; opacity: 0; }
+      .ico { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+      .lbl { position: absolute; white-space: nowrap; line-height: 1; font-weight: 700; }
+      #cur { position: absolute; left: 0; top: 0; transform-origin: 0 0; visibility: hidden; }
+      #cur svg { position: absolute; display: block; overflow: visible; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="stage"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Subscribe Click =================
+      // A cursor glides in and clicks Like, then the Bell, then Subscribe, on a see-through background.
+      // Look: Trailer A v6's approved end-card button (from-scratch/index.html 596-625): a square button with
+      // Sora Bold, pressed by a white arrow cursor with a navy edge, flipping colours with an outline and a "+" before
+      // "Subscribed". No gold (Chris, 10/6: gold vanishes into the yellow in the Pollock behind him). Colours are four
+      // knobs; the three schemes Chris is comparing are in the README. Like and Bell are the same button, square.
+      // Rhythm and path: measured frame by frame from the two cursor clips on Chris's drive (neon-subscribe-element.mov,
+      // creative-subscribe-and-like-lower-thirds.mov): the cursor rises straight up from below the frame, clicks, and
+      // drops straight back out. No media from them is used. YouTube end card by default (bottom centre, no captions
+      // on Chris's YouTube cuts); captionSafe keeps it out of the bottom 22% for the LinkedIn cuts.
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // with captionSafe on, the bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+      const lerp = (a, b, k) => a + (b - a) * k;
+
+      // Sora Bold advance widths (em) for ASCII 32-126, so layout never waits on the font
+      const SORA700 = [0.21,0.317,0.495,0.722,0.651,0.891,0.731,0.268,0.393,0.393,0.57,0.596,0.273,0.509,0.273,0.407,0.763,0.428,0.632,0.632,0.672,0.644,0.687,0.607,0.667,0.687,0.273,0.273,0.596,0.59,0.596,0.563,1.127,0.782,0.692,0.8,0.781,0.594,0.56,0.833,0.8,0.332,0.643,0.752,0.558,0.971,0.876,0.864,0.667,0.864,0.73,0.667,0.618,0.776,0.74,1.071,0.722,0.657,0.647,0.393,0.407,0.393,0.617,0.59,0.3,0.594,0.703,0.611,0.703,0.624,0.382,0.686,0.652,0.334,0.339,0.639,0.315,0.983,0.652,0.681,0.703,0.703,0.421,0.556,0.434,0.645,0.597,0.922,0.601,0.57,0.502,0.393,0.376,0.393,0.543];
+      const textW = (s, size) => { let w = 0; for (const ch of s) { const c = ch.codePointAt(0); w += c >= 32 && c < 127 ? SORA700[c - 32] : 0.68; } return w * size; };
+
+      // ---------- motion helpers ----------
+      // closed-form damped spring, step response 0 -> 1 (the trailer's own helper)
+      function spring(t, k, c) {
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      function cubicBezier(x1, y1, x2, y2) {
+        const bx = (u) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u;
+        const by = (u) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+        return (p) => { if (p <= 0) return 0; if (p >= 1) return 1; let lo = 0, hi = 1;
+          for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (bx(m) < p) lo = m; else hi = m; } return by((lo + hi) / 2); };
+      }
+      // Cursor paths, fitted to the reference clips:
+      //  glide in  - decelerating all the way (neon 0.47 s, lower-thirds 0.55 s): ease-out, power 2.4
+      //  hop over  - short wind-up, long settle (neon 0.37 s, lower-thirds 0.56 s): cubic-bezier(.33,0,.2,1)
+      //  leave     - accelerating away (both 0.33 s): ease-in, power 2
+      const E_IN = (p) => 1 - Math.pow(1 - clamp01(p), 2.4);
+      const E_HOP = cubicBezier(0.33, 0, 0.2, 1);
+      const E_OUT = (p) => { p = clamp01(p); return p * p; };
+      const E_SINE = (p) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(p)), backIn = (p, s) => { p = clamp01(p); return p * p * ((s + 1) * p - s); };
+
+      // ---------- knobs ----------
+      function parseButtons(v) {
+        const raw = Array.isArray(v) ? v.map(String) : String(v == null ? "" : v).toLowerCase().split(/[\s,|;+\/&]+|\band\b/), out = [];
+        for (let w of raw) {
+          w = String(w).toLowerCase().replace(/[^a-z]/g, "");
+          const k = /^(like|likes|liked|thumb|thumbs|thumbsup)$/.test(w) ? "like"
+                  : /^(bell|bells|notify|notification|notifications|alert|alerts)$/.test(w) ? "bell"
+                  : /^(subscribe|subscribed|sub|subs)$/.test(w) ? "subscribe" : null;
+          if (k && !out.includes(k)) out.push(k);
+        }
+        return out.length ? out : ["like", "bell", "subscribe"];
+      }
+      function parseTimes(v) {
+        if (Array.isArray(v)) return v.map(Number).filter(Number.isFinite);
+        const s = String(v == null ? "" : v).trim();
+        return s ? s.split(/[\s,;|]+/).map(Number).filter(Number.isFinite) : [];
+      }
+      function toRGB(v, d) { // any CSS color -> [r, g, b]
+        let c = String(v == null ? "" : v).trim();
+        if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c;
+        const cv = document.createElement("canvas"); cv.width = cv.height = 1; const x = cv.getContext("2d"); x.fillStyle = d; if (c) x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+        const p = x.getImageData(0, 0, 1, 1).data; return [p[0], p[1], p[2]];
+      }
+
+      // Colours. LIGHT is a 60% tint of DoBetter bright blue #1666ba (checked on Chris's footage against the
+      // Pollock, his navy shirt and the white wall). Default = "Light to Navy" (Chris picked it, 10/6).
+      const NAVY = "#08488f", LIGHT = "#a2c2e3";
+      const css = (v, d) => { const c = toRGB(v, d); return `rgb(${c[0]},${c[1]},${c[2]})`; };
+      const FILL = css(V.fill, LIGHT), INK = css(V.ink, NAVY), CFILL = css(V.clickedFill, NAVY), CINK = css(V.clickedInk, LIGHT);
+
+      const KINDS = parseButtons(V.buttons);
+      const SIDE = (() => { const s = String(V.side || "center").toLowerCase().trim(); return s === "left" || s === "right" ? s : "center"; })();
+      const CAPTION_SAFE = bool(V.captionSafe, false);
+      const HOLD = Math.max(0.75, num(V.hold, 0, 600, 2.5));
+      const EXIT = bool(V.exit, true);
+      const DONE_LABEL = String(V.subscribedLabel == null ? "" : V.subscribedLabel).replace(/\s+/g, " ").trim().slice(0, 40) || "Subscribed";
+
+      // ---------- geometry: trailer A's button, scaled ----------
+      // Trailer A: 112 px tall, "Subscribe" 50 px Sora Bold at x 48 in a 420 px button; clicked: 470 px wide,
+      // 5 px outline, 40 px "+" centred at x 58, label at x 100. Here it is 90% of that so a row of three
+      // sits beside Chris without crowding him.
+      const S = 0.9;
+      const BH = 112 * S, SQ = BH, GAP = 22 * S, FS = 50 * S, MARGIN = 120;
+      const CU = 1.7 * S;                    // cursor: trailer A's arrow (25 x 40 units), a touch larger than the trailer's 1.5 for footage
+      const CUR_H = 42 * CU;                 // tip to the bottom of the arrow, outline included
+      const IDLE_W = 48 * S + textW("Subscribe", FS) + 109 * S;      // = 420 * S, the trailer button
+      let doneFS = FS;
+      const MAX_DONE = 1000 * S;            // longer labels than this shrink to fit
+      if (100 * S + textW(DONE_LABEL, FS) + 72 * S > MAX_DONE) doneFS = FS * (MAX_DONE - 172 * S) / textW(DONE_LABEL, FS);
+      const DONE_W = Math.max(IDLE_W, 100 * S + textW(DONE_LABEL, doneFS) + 72 * S);   // grows like the trailer, never shrinks
+      const SLOT_W = Math.max(IDLE_W, DONE_W);  // the row leaves room for the clicked width, so nothing shifts
+      const widths = KINDS.map((k) => (k === "subscribe" ? SLOT_W : SQ));
+      const ROW_W = widths.reduce((a, b) => a + b, 0) + GAP * (KINDS.length - 1);
+      const X0 = SIDE === "left" ? MARGIN : SIDE === "right" ? FW - MARGIN - ROW_W : Math.round((FW - ROW_W) / 2);
+      // Row middle. Default 85%: bottom centre, about where the reference clips' buttons sit once a creator drops them
+      // to the bottom of the frame, with the row inside title-safe (5% from the bottom). captionSafe holds it high enough
+      // that the cursor (which lands just below the middle) never dips into captions.
+      const MAX_CY = CAPTION_SAFE ? CAPTION_TOP - 10 - CUR_H - 0.14 * BH : FH - 54 - BH / 2;
+      const MIN_CY = 64 + BH / 2;
+      const CY = Math.min(MAX_CY, Math.max(MIN_CY, num(V.position, 0, 100, 85) / 100 * FH));
+      const TOP = CY - BH / 2;
+
+      // ---------- schedule ----------
+      // Click time = the instant the button flips to its clicked state (put it on Chris's word).
+      // Around each click, timed from the reference clips (neon: 0.27 s down, 0.28 s back up; lower-thirds: 0.2 s down,
+      // 0.14 s held, 0.16 s back up; the cursor leaves for the next button ~0.1 s after it is back to size):
+      const PD = 0.2, HP = 0.06, RL = 0.24;   // cursor presses down, holds, eases back up
+      const SMIN = 0.76;                      // how far the cursor shrinks on the press (refs: 0.62 and 0.75)
+      const REST = 0.08, HOP = 0.38, DWELL = 0.04;
+      const BUDGET = HP + RL + REST + HOP + DWELL + PD;   // 1.0 s: one click to the next at full pace (neon: 0.98 s)
+      const given = parseTimes(V.clickTimes);
+      const C = [];
+      KINDS.forEach((k, i) => {
+        let c = i < given.length ? given[i] : (i === 0 ? 1.5 : C[i - 1] + 1.0);
+        c = i === 0 ? Math.max(0.6, c) : Math.max(c, C[i - 1] + 0.45);
+        C.push(c);
+      });
+      const n = KINDS.length, CL = C[n - 1];
+
+      // ---------- build ----------
+      const stage = document.getElementById("stage");
+      function el(tag, cls, css, parent) {
+        const e = document.createElement(tag); if (cls) e.className = cls;
+        for (const k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k]; (parent || stage).appendChild(e); return e;
+      }
+      const THUMB = "M8 44H26V90H8Z M32 46L47 17C49.5 12 55 10.5 59 13.5C63 16.5 64 20.5 63 25L59.5 40H83C89 40 93.5 45.5 92.3 51.5L86.3 84C85.5 88 81.8 90 77.8 90H32Z";
+      const BELL = "M50 8C54 8 56.2 10.6 56.2 14V16.6C68 19.6 75 30 75 43V61L83 71V76H17V71L25 61V43C25 30 32 19.6 43.8 16.6V14C43.8 10.6 46 8 50 8Z M40 80H60C60 86 55.5 90.5 50 90.5C44.5 90.5 40 86 40 80Z";
+      const WAVES = "M15 19C9 26.5 6.5 34 6.5 42 M85 19C91 26.5 93.5 34 93.5 42";
+      const PLUS = "M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z"; // trailer "+", 31% thick
+      const ICO = 0.56 * SQ;
+      const B = [];
+      let x = X0;
+      KINDS.forEach((kind, i) => {
+        const w = kind === "subscribe" ? IDLE_W : SQ;
+        const b = { kind, c: C[i], popAt: i * 0.07, outAt: 0, x, w };
+        b.node = el("div", "btn", { left: x, top: TOP, width: w, height: BH, transformOrigin: kind === "subscribe" ? "0 50%" : "50% 50%" });
+        b.fill = el("div", "fill", { background: FILL }, b.node);
+        b.ring = el("div", "ring", { borderWidth: 5 * S, borderColor: CINK }, b.node);
+        if (kind === "subscribe") {
+          b.lblIdle = el("div", "lbl", { left: 48 * S, top: BH / 2 - 0.475 * FS, fontSize: FS, color: INK }, b.node); b.lblIdle.textContent = "Subscribe";
+          b.lblDone = el("div", "lbl", { left: 100 * S, top: BH / 2 - 0.475 * doneFS, fontSize: doneFS, color: CINK, opacity: 0 }, b.node); b.lblDone.textContent = DONE_LABEL;
+          const ps = 40 * S;
+          b.plus = el("div", "abs", { left: 58 * S, top: BH / 2, width: ps, height: ps, transform: "translate(-50%,-50%) scale(0)" }, b.node);
+          b.plus.innerHTML = `<svg width="${ps}" height="${ps}" viewBox="-50 -50 100 100" style="display:block"><path fill="${CINK}" d="${PLUS}"/></svg>`;
+          b.tip = [x + 0.57 * IDLE_W, TOP + 0.62 * BH];   // where trailer A's cursor tip landed (240, 70 of 420 x 112)
+        } else {
+          const box = el("div", "abs", { left: (SQ - ICO) / 2, top: (SQ - ICO) / 2, width: ICO, height: ICO }, b.node);
+          box.innerHTML = `<svg class="ico" width="${ICO}" height="${ICO}" viewBox="0 0 100 100"><path d="${kind === "like" ? THUMB : BELL}"/></svg>` +
+            (kind === "bell" ? `<svg class="ico" width="${ICO}" height="${ICO}" viewBox="0 0 100 100"><path d="${WAVES}" fill="none" stroke-width="7.5"/></svg>` : "");
+          const svgs = box.querySelectorAll("svg");
+          b.ico = svgs[0]; b.icoPath = svgs[0].querySelector("path");
+          b.ico.style.transformOrigin = kind === "like" ? "30% 70%" : "50% 9%";
+          if (kind === "bell") { b.waves = svgs[1]; b.wavesPath = svgs[1].querySelector("path"); b.waves.style.transformOrigin = "50% 40%"; b.waves.style.opacity = "0"; }
+          b.tip = [x + 0.6 * SQ, TOP + 0.64 * BH];
+        }
+        B.push(b);
+        x += widths[i] + GAP;
+      });
+      const EXIT_AT = CL + HOLD, OUT_D = 0.3;
+      B.forEach((b, i) => { b.outAt = EXIT_AT + i * 0.06; });
+
+      // cursor: trailer A's arrow, white with a navy edge
+      const cur = el("div", "", {}, stage); cur.id = "cur";
+      cur.innerHTML = `<svg width="${30 * CU}" height="${46 * CU}" viewBox="-2.5 -2.5 30 46" style="left:${-2.5 * CU}px;top:${-2.5 * CU}px"><path d="M0 0L0 34L8 26L14 40L20 37L14 24L25 24Z" transform="translate(0.7 1.5)" fill="rgba(3,24,52,0.28)" stroke="rgba(3,24,52,0.28)" stroke-width="2.6" stroke-linejoin="round"/><path d="M0 0L0 34L8 26L14 40L20 37L14 24L25 24Z" fill="#ffffff" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+
+      // ---------- cursor route ----------
+      // Default (as in both reference clips): straight up from below the frame onto the first button, hop button to
+      // button, then straight back down out of frame. The glide starts 460 px below its target, so on a bottom row
+      // only its last ~0.33 s is on screen, which is the same stretch of the neon clip's glide (163 px in 0.33 s).
+      // captionSafe: in from the nearer side edge, a little below the row, and after the last click a short drop
+      // that fades, so nothing crosses the caption zone.
+      const T = B.map((b) => b.tip);
+      const fromRight = (FW - T[0][0]) < T[0][0];
+      const P0 = CAPTION_SAFE ? [fromRight ? FW + 14 : -64, Math.min(T[0][1] + 200 * S, CAPTION_TOP - 10 - CUR_H)]
+                              : [T[0][0], Math.max(FH + 10, T[0][1] + 460)];
+      const segs = [];
+      const f0 = Math.min(1, (C[0] - 0.1) / (0.5 + DWELL + PD));
+      const e1 = C[0] - (DWELL + PD) * f0;
+      segs.push({ t0: e1 - 0.5 * f0, t1: e1, a: P0, b: T[0], ease: E_IN });
+      const pressK = [f0];
+      for (let i = 0; i < n - 1; i++) {
+        const f = Math.min(1, (C[i + 1] - C[i]) / BUDGET);
+        const m1 = C[i + 1] - (DWELL + PD) * f;
+        segs.push({ t0: m1 - HOP * f, t1: m1, a: T[i], b: T[i + 1], ease: E_HOP });
+        pressK.push(f);
+      }
+      const LAST = T[n - 1];
+      const XS = CL + HP + RL + 0.1, XD = 0.34;
+      if (CAPTION_SAFE) {
+        const drop = Math.min(110 * S, Math.max(0, CAPTION_TOP - 8 - CUR_H - LAST[1]));
+        segs.push({ t0: XS, t1: XS + XD, a: LAST, b: [LAST[0] + 46 * S, LAST[1] + drop], ease: E_OUT, fade: true });
+      } else {
+        segs.push({ t0: XS, t1: XS + XD, a: LAST, b: [LAST[0], Math.max(FH + 60, LAST[1] + 460)], ease: E_OUT });
+      }
+      const T_START = segs[0].t0;
+
+      function cursorAt(t) {
+        let p = P0, op = 1;
+        for (const s of segs) {
+          if (t < s.t0) break;
+          const k = (t - s.t0) / Math.max(1e-6, s.t1 - s.t0);
+          const e = s.ease(clamp01(k));
+          p = [lerp(s.a[0], s.b[0], e), lerp(s.a[1], s.b[1], e)];
+          if (s.fade) op = 1 - E_SINE((t - s.t0 - 0.06) / (s.t1 - s.t0 - 0.06));
+        }
+        return { p, op };
+      }
+      function pressAt(t) {
+        let s = 1;
+        B.forEach((b, i) => {
+          // the press before a click shares the gap budget; the release after a click uses the next gap's
+          const kd = pressK[i], ku = i < n - 1 ? pressK[i + 1] : 1;
+          const tau = t - b.c, pd = PD * kd, hp = HP * ku, rl = RL * ku;
+          if (tau < -pd || tau > hp + rl) return;
+          if (tau < 0) s *= 1 - (1 - SMIN) * E_SINE((tau + pd) / pd);
+          else if (tau < hp) s *= SMIN;
+          else { const u = clamp01((tau - hp) / rl); s *= SMIN + (1 - SMIN) * (1 - (1 - u) * (1 - u)); }
+        });
+        return s;
+      }
+
+      // ---------- draw any moment as a pure function of time ----------
+      function draw(t) {
+        for (const b of B) {
+          const pop = spring(t - b.popAt, 200, 18);                      // trailer A's button spring
+          const out = EXIT ? 1 - backIn((t - b.outAt) / OUT_D, 1.1) : 1;   // the pop-in in reverse, small wind-up
+          const tc = t - b.c;
+          const dip = 1 - 0.07 * (spring(tc + 0.05, 500, 30) - spring(tc + 0.05 - 0.09, 300, 22)); // trailer A's press
+          const sc = Math.max(0, pop * out * dip);
+          b.node.style.visibility = sc < 0.003 ? "hidden" : "visible";
+          b.node.style.transform = `scale(${sc.toFixed(4)})`;
+          const done = tc >= 0;
+          b.fill.style.background = done ? CFILL : FILL;
+          b.ring.style.opacity = done ? "1" : "0";
+          if (b.kind === "subscribe") {
+            const k = done ? spring(tc, 400, 32) : 0;
+            b.node.style.width = (b.w + (DONE_W - b.w) * k).toFixed(2) + "px";
+            b.lblIdle.style.opacity = done ? "0" : "1";
+            b.lblDone.style.opacity = done ? "1" : "0";
+            const ok = done ? spring(tc, 300, 18) : 0;                   // trailer A's "+" landing
+            b.plus.style.transform = `translate(-50%,-50%) rotate(${((1 - ok) * 2).toFixed(4)}rad) scale(${ok.toFixed(4)})`;
+          } else {
+            b.icoPath.setAttribute("fill", done ? CINK : INK);
+            if (b.kind === "like") {                                     // thumb pumps up into place
+              const k = done ? spring(tc, 260, 15) : 1;
+              b.ico.style.transform = `rotate(${(-24 * (1 - k)).toFixed(3)}deg) scale(${(0.55 + 0.45 * k).toFixed(4)})`;
+            } else {                                                     // bell rings, waves pop out
+              const r = done ? 22 * Math.exp(-4.2 * tc) * Math.sin(2 * Math.PI * 4.4 * tc) : 0;
+              b.ico.style.transform = `rotate(${r.toFixed(3)}deg)`;
+              const w = done ? spring(tc - 0.04, 320, 17) : 0;
+              b.wavesPath.setAttribute("stroke", CINK);
+              b.waves.style.transform = `scale(${(0.6 + 0.4 * w).toFixed(4)})`;
+              b.waves.style.opacity = (clamp01(w * 3)).toFixed(3);
+            }
+          }
+        }
+        // cursor
+        if (t < T_START) { cur.style.visibility = "hidden"; return; } const { p, op } = cursorAt(t);
+        cur.style.visibility = op <= 0.001 ? "hidden" : "visible";
+        cur.style.opacity = op.toFixed(3);
+        cur.style.transform = `translate(${p[0].toFixed(2)}px, ${p[1].toFixed(2)}px) scale(${pressAt(t).toFixed(4)})`;
+      }
+
+      // one paused timeline; a single clock tween redraws everything on every seek
+      const TOTAL = EXIT ? EXIT_AT + (n - 1) * 0.06 + OUT_D + 0.1 : Math.max(EXIT_AT, XS + XD + 0.05);
+      const tl = gsap.timeline({ paused: true }), clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "shape": 2,
+  "tipX": 62,
+  "tipY": 40,
+  "angle": 40,
+  "size": 1,
+  "flip": false,
+  "color": "#1666ba",
+  "drawSeconds": 0.75,
+  "hold": 2,
+  "exit": true,
+  "captionSafe": true
+}

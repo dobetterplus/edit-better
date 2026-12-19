@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"prompt","type":"string","label":"Prompt","default":"Summarize this renewal for the client"},{"id":"answer","type":"string","label":"Answer","default":"Done. 3 drafts ready to send."},{"id":"copy1","type":"string","label":"Text: Ask DoBetter","default":"Ask DoBetter"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Typewriter</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #bar { position: absolute; left: 140px; top: 290px; width: 1580px; height: 150px; }
+      #bar .bg { position: absolute; inset: 0; background: #08488f; }
+      #bar .edge { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: #fcbc04; }
+      #bar .tag { position: absolute; left: 50px; top: -46px; font-size: 26px; font-weight: 600; letter-spacing: 0.22em; color: #9cc7ff; text-transform: uppercase; }
+      #line1 { position: absolute; left: 66px; top: 0; height: 150px; display: flex; align-items: center; font-size: 66px; font-weight: 700; color: #fff; white-space: pre; letter-spacing: -0.01em; }
+      #line1 .pr { color: #fcbc04; margin-right: 26px; }
+      .cur { display: inline-block; width: 0.5em; height: 1.05em; background: #fcbc04; margin-left: 6px; vertical-align: -0.17em; }
+      #out { position: absolute; left: 140px; top: 460px; height: 120px; width: 1100px; }
+      #out .bg { position: absolute; inset: 0; background: #040b18; transform-origin: 0 50%; }
+      #line2 { position: absolute; left: 66px; top: 0; height: 120px; display: flex; align-items: center; font-size: 52px; font-weight: 700; color: #fcbc04; white-space: pre; }
+      #badge { position: absolute; right: 40px; top: 26px; width: 68px; height: 68px; background: #fcbc04; }
+      #badge svg { position: absolute; inset: 0; width: 68px; height: 68px; }
+      #badge path { fill: none; stroke: #040b18; stroke-width: 9; stroke-linecap: square; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="bar"><div class="bg"></div><div class="edge"></div><div class="tag" data-library-copy="copy1">Ask DoBetter</div><div id="line1"><span class="pr">›</span><span id="t1"></span><span class="cur" id="c1"></span></div></div>
+        <div id="out"><div class="bg"></div><div id="line2"><span id="t2"></span><span class="cur" id="c2"></span></div><div id="badge"><svg viewBox="0 0 68 68"><path id="bp" d="M17 35 L29 47 L52 22" /></svg></div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        const hash = (i) => { let h = Math.imul(i + 17, 2654435761) >>> 0; h ^= h >>> 15; return (h % 1000) / 1000; };
+        // keystroke script: type, typo, backspace, retype. States = [time, line1, line2]
+        const states = [[0, "", ""]];
+        let t = 0.75, s1 = "";
+        const type = (str, base, line) => {
+          for (const ch of str) {
+            t += base * (0.6 + 0.9 * hash(Math.round(t * 1000)));
+            if (ch === " ") t += base * 0.4;
+            if (line === 1) s1 += ch; else s2 += ch;
+            states.push([t, s1, s2]);
+          }
+        };
+        let s2 = "";
+        const prompt=String(EB_VALUES.prompt??"Summarize this renewal for the client");
+        if(prompt==="Summarize this renewal for the client"){
+        type("Summaris", 0.07, 1);
+        t += 0.28;                                        // the "oops" pause
+        for (let k = 0; k < 2; k++) { t += 0.09; s1 = s1.slice(0, -1); states.push([t, s1, s2]); }
+        type("ize this renewal for the client", 0.05, 1);
+        }else{type(prompt,0.05,1);}
+        const T1 = t;
+        t += 0.55;
+        const T2s = t;
+        type(String(EB_VALUES.answer??"Done. 3 drafts ready to send."), 0.035, 2);
+        const T2 = t;
+        const t1 = document.getElementById("t1"), t2 = document.getElementById("t2"), c1 = document.getElementById("c1"), c2 = document.getElementById("c2");
+        function render(time) {
+          let i = 0; while (i + 1 < states.length && states[i + 1][0] <= time) i++;
+          t1.textContent = states[i][1]; t2.textContent = states[i][2];
+          const blink = (time % 0.9) < 0.45;
+          const typing1 = time > 0.6 && time < T1 + 0.05, typing2 = time > T2s - 0.1 && time < T2 + 0.05;
+          c1.style.opacity = time < T2s - 0.1 && time > 0.5 ? (typing1 || blink ? 1 : 0) : 0;
+          c2.style.opacity = time >= T2s - 0.1 ? (typing2 || blink ? 1 : 0) : 0;
+        }
+        // bar flies in from past the left edge
+        tl.fromTo("#bar", { x: -1800 }, { x: 0, duration: 0.6, ease: "expo.out" }, 0.05);
+        tl.fromTo("#bar .tag", { yPercent: 100, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 0.45);
+        // enter-key thump when the prompt is sent
+        tl.fromTo("#bar", { scale: 1 }, { scale: 0.985, duration: 0.08, yoyo: true, repeat: 1, ease: "power2.out", transformOrigin: "0% 50%" }, T1 + 0.25);
+        tl.fromTo("#out .bg", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, T1 + 0.3);
+        tl.fromTo("#badge", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.2)" }, T2 + 0.1);
+        const BL = 17 * 1.414 + 25 * 1.414 + 2;
+        gsap.set("#bp", { strokeDasharray: BL, strokeDashoffset: BL });
+        tl.fromTo("#bp", { strokeDashoffset: BL }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, T2 + 0.35);
+        const END = T2 + 1.4;
+        tl.to({}, { duration: END + 0.8, ease: "none", onUpdate: () => render(tl.time()) }, 0);
+        tl.to("#out", { x: -1800, duration: 0.5, ease: "expo.in" }, END);
+        tl.to("#bar", { x: -1900, duration: 0.5, ease: "expo.in" }, END + 0.08);
+        tl.set({}, {}, END + 0.7);
+        render(0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"number","type":"number","label":"Email count","default":47,"min":0,"max":1000000,"step":1},{"id":"copy1","type":"string","label":"Text: emails answered","default":"emails answered"},{"id":"copy2","type":"string","label":"Text: before 9 a.m.","default":"before 9 a.m."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Email Counter</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <script src="vendor/lottie_svg.min.js"></script>
+    <script src="assets/lottie-data.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #tile { position: absolute; left: 170px; top: 190px; width: 440px; height: 440px; background: #040b18; z-index: 2; }
+      #tile::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 12px; background: #fcbc04; }
+      #lot { position: absolute; left: 20px; top: 20px; width: 400px; height: 400px; }
+      #win { position: absolute; left: 610px; top: 170px; width: 1200px; height: 500px; overflow: hidden; }
+      #grp { position: absolute; left: 60px; top: 0; }
+      #num { font-size: 300px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 10px 50px rgba(4, 11, 24, 0.5); }
+      #lab { font-size: 78px; font-weight: 800; letter-spacing: -0.03em; color: #fcbc04; white-space: nowrap; margin-top: -6px; text-shadow: 0 6px 30px rgba(4, 11, 24, 0.5); }
+      #sub { font-size: 34px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #dbe7f5; margin-top: 18px; overflow: hidden; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      #sub span, #lab .w { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="win"><div id="grp"><div id="num">0</div><div id="lab" data-library-copy="copy1">emails answered</div><div id="sub"><span data-library-copy="copy2">before 9 a.m.</span></div></div></div>
+        <div id="tile"><div id="lot"></div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        // Lottie: free LottieFiles open-letter animation (Lottie Simple License, see lottie/animations/MANIFEST.md),
+        // recolored to DoBetter with tools/lottie-prep.py and delayed 0.6 s inside the file. It ends on a check circle.
+        window.__hfLottie = window.__hfLottie || [];
+        window.__hfLottie.push(lottie.loadAnimation({ container: document.getElementById("lot"), renderer: "svg", loop: false, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/email-open-db.json"])) }));
+        const sl = SplitText.create("#lab", { type: "words", wordsClass: "w" });
+        const num = document.getElementById("num"), c = { v: 0 };
+        const tl = gsap.timeline({ paused: true });
+        // tile drops from above the frame, lands with a squash
+        tl.fromTo("#tile", { y: -800 }, { y: 0, duration: 0.5, ease: "power3.in" }, 0.05);
+        tl.to("#tile", { keyframes: [{ scaleY: 0.86, scaleX: 1.08, duration: 0.07 }, { scaleY: 1, scaleX: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }], transformOrigin: "50% 100%" }, 0.55);
+        // the count slides out from behind the tile and runs while the letter animates
+        tl.fromTo("#grp", { x: -1000 }, { x: 0, duration: 0.7, ease: "expo.out" }, 0.75);
+        tl.fromTo(c, { v: 0 }, { v: Number(EB_VALUES.number??47), duration: 2.6, ease: "power2.out", onUpdate: () => { num.textContent = Math.round(c.v); } }, 0.9);
+        tl.fromTo(sl.words, { y: 120, rotation: 8 }, { y: 0, rotation: 0, duration: 0.6, ease: "expo.out", stagger: 0.1 }, 1.3);
+        tl.fromTo("#sub span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, 3.4);
+        tl.to("#num", { keyframes: [{ scale: 1.08, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }], transformOrigin: "0% 80%" }, 3.5);
+        // exit: everything pulls back behind the tile, the tile lifts away
+        tl.to("#grp", { x: -1100, duration: 0.5, ease: "expo.in" }, 5.4);
+        tl.to("#tile", { y: -900, duration: 0.5, ease: "back.in(1.4)" }, 5.75);
+        tl.set({}, {}, 6.4);
+        window.__timelines = window.__timelines || {};
+        const animations=window.__hfLottie || [];
+        const seekLottie=()=>animations.filter(a=>a.isLoaded).forEach(a=>a.goToAndStop(a.loop ? (tl.time()*a.frameRate)%a.totalFrames : Math.min(Math.max(0,a.totalFrames-1),tl.time()*a.frameRate),true));
+        tl.eventCallback('onUpdate',seekLottie);
+        window.__timelines["main"]=tl;
+        Promise.all(animations.map(a=>a.isLoaded?Promise.resolve():new Promise((resolve,reject)=>{
+          a.addEventListener('DOMLoaded',resolve);a.addEventListener('data_failed',()=>reject(Error('Animation missing')));
+        }))).then(seekLottie);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <script src="vendor/gsap.min.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Cards in Depth</title>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #040b18; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #three-layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%"><canvas id="three-layer"></canvas></div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script type="module">
+      // three.js 0.181.2 (MIT), vendored. No network.
+      import * as THREE from "./vendor/three.module.min.js";
+      const W = 1920, H = 1080, EB = window.__eb || { s: 1 };
+      const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("three-layer"), antialias: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(EB.s || 1); renderer.setSize(W, H, false); renderer.setClearColor(0x040b18, 1);
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.Fog(0x040b18, 2200, 6200);
+      const camera = new THREE.PerspectiveCamera(40, W / H, 1, 12000);
+
+      // icon outlines as SVG path data (lucide-static 1.48.0, ISC License, Lucide Icons and Contributors; rects/circles rewritten as paths)
+      const IC = {
+        "file-check": ["M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", "M14 2v5a1 1 0 0 0 1 1h5", "m9 15 2 2 4-4"],
+        "shield-check": ["M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z", "m9 12 2 2 4-4"],
+        "heart-pulse": ["M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5", "M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"],
+        "chart-line": ["M3 3v16a2 2 0 0 0 2 2h16", "m19 9-5 5-4-4-3 3"],
+        "send": ["M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z", "m21.854 2.147-10.94 10.939"],
+        "mail-check": ["M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8", "m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7", "m16 19 2 2 4-4"],
+        "calendar-check": ["M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z", "M8 2v3", "M16 2v3", "M3 9h18", "m9 15 2 2 4-4"],
+        "building-2": ["M10 12h4", "M10 8h4", "M14 21v-3a2 2 0 0 0-4 0v3", "M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2", "M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"],
+        "file-text": ["M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z", "M14 2v5a1 1 0 0 0 1 1h5", "M10 9H8", "M16 13H8", "M16 17H8"],
+        "receipt": ["M12 17V7", "M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8", "M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"],
+        "check": ["M20 6 9 17l-5-5"],
+      };
+      const CARDS = [["file-text", "Census"], ["send", "Quotes"], ["calendar-check", "Renewals"], ["heart-pulse", "Claims"], ["shield-check", "Compliance"], ["receipt", "Billing"],
+        ["mail-check", "Inbox"], ["building-2", "Carriers"], ["chart-line", "Reports"], ["file-check", "Proposals"], ["calendar-check", "Enrollment"], ["send", "Follow-ups"]];
+      const rnd = (i, k) => { let h = Math.imul(i * 374761393 + k * 668265263, 1274126177) >>> 0; h ^= h >>> 16; h = Math.imul(h, 2246822519) >>> 0; return (h >>> 0) / 4294967296; };
+      const CW = 512, CH = 640;
+      function drawCard(ctx, icon, label, hero) {
+        ctx.clearRect(0, 0, CW, CH);
+        ctx.fillStyle = hero ? "#fcbc04" : "#08488f"; ctx.fillRect(0, 0, CW, CH);
+        ctx.fillStyle = hero ? "#040b18" : "#fcbc04"; ctx.fillRect(0, 0, CW, 16);
+        ctx.strokeStyle = hero ? "rgba(4,11,24,0.25)" : "rgba(156,199,255,0.35)"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, CW - 4, CH - 4);
+        ctx.save(); ctx.translate(hero ? 136 : 56, hero ? 120 : 80); const s = hero ? 10 : 8.4; ctx.scale(s, s);
+        ctx.lineWidth = hero ? 2.6 : 1.7; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = hero ? "#040b18" : "#ffffff";
+        IC[icon].forEach((d) => ctx.stroke(new Path2D(d))); ctx.restore();
+        ctx.fillStyle = hero ? "#040b18" : "#ffffff"; ctx.textBaseline = "alphabetic";
+        ctx.font = hero ? "800 92px Sora" : "700 60px Sora"; ctx.textAlign = hero ? "center" : "left";
+        ctx.fillText(label, hero ? CW / 2 : 56, hero ? 540 : 520);
+        if (!hero) { ctx.font = "700 28px Sora"; ctx.fillStyle = "#9cc7ff"; ctx.fillText("handled", 58, 572); }
+      }
+      const cards = [];
+      const geo = new THREE.PlaneGeometry(360, 450);
+      const all = CARDS.map((c) => [...c, false]).concat([["check", "Done.", true]]);
+      all.forEach(([icon, label, hero], i) => {
+        const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+        if (hero) { m.position.set(0, 0, -5600); m.scale.setScalar(1.15); }
+        else {
+          const side = i % 2 ? 1 : -1;
+          m.position.set(side * (430 + rnd(i, 1) * 420), (rnd(i, 2) - 0.5) * 620, -200 - i * 430);
+        }
+        m.userData = { cv, tex, icon, label, hero, ph: rnd(i, 3) * 6.28, ry0: (m.position.x > 0 ? -0.5 : 0.5) };
+        scene.add(m); cards.push(m);
+      });
+      const paint = () => cards.forEach((m) => { drawCard(m.userData.cv.getContext("2d"), m.userData.icon, m.userData.label, m.userData.hero); m.userData.tex.needsUpdate = true; });
+      paint();
+      // repaint once the local Sora faces are ready; the renderer waits on this
+      window.__hf = window.__hf || {}; window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["card-depth"] = Promise.all([document.fonts.load("700 60px Sora"), document.fonts.load("800 92px Sora")]).then(() => { paint(); renderAt(window.__timelines?.main?.time() || 0); });
+
+      const clamp = (x) => Math.min(1, Math.max(0, x));
+      const io = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      const outQuart = (x) => 1 - Math.pow(1 - x, 4);
+      function renderAt(t) {
+        // camera flies down the corridor, then eases to a stop in front of the gold card
+        const k = io(clamp(t / 4.6));
+        const cz = 1500 - k * (1500 + 4600);
+        camera.position.set(140 * Math.sin(t * 0.9) * (1 - k), 60 * Math.cos(t * 0.7) * (1 - k), cz);
+        camera.lookAt(0, 0, cz - 1000);
+        camera.rotation.z = 0.06 * Math.sin(t * 0.8) * (1 - k);
+        cards.forEach((m, i) => {
+          const u = m.userData;
+          if (u.hero) {
+            const a = outQuart(clamp((t - 3.5) / 1.3));
+            m.rotation.set(0, (1 - a) * Math.PI * 0.5, 0);
+            const pulse = 1 + 0.04 * Math.sin(clamp((t - 4.8) / 0.4) * Math.PI);
+            m.scale.setScalar(1.15 * pulse);
+          } else {
+            m.rotation.set(0.08 * Math.sin(t * 0.8 + u.ph), u.ry0 + 0.12 * Math.sin(t * 0.6 + u.ph), 0.04 * Math.sin(t * 0.5 + u.ph));
+            m.position.y += 0;   // positions are static; the camera does the travelling
+          }
+        });
+        renderer.render(scene, camera);
+      }
+      const tl=gsap.timeline({paused:true});
+      const clock={t:0};
+      tl.to(clock,{t:6.0,duration:6.0,ease:'none',onUpdate:()=>renderAt(clock.t)},0);
+      window.__timelines=window.__timelines||{};window.__timelines.main=tl;
+      renderAt(0);
+    </script>
+  </body>
+</html>

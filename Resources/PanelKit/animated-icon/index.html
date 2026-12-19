@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"animation","type":"string","picker":"lottie","label":"Animation","default":"check-success"},{"id":"size","type":"number","label":"Size","default":400,"min":100,"max":900,"step":10}]'>
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=1920, height=1080" />
+<title>Animated Icon</title><script src="vendor/gsap.min.js"></script><script src="vendor/lottie_svg.min.js"></script><script src="assets/animations.js"></script>
+<style>*{margin:0;box-sizing:border-box}html,body,#root{width:100%;height:100%;overflow:hidden;background:transparent}#eb-stage{position:absolute;width:var(--eb-w,1920px);height:var(--eb-h,1080px);transform-origin:0 0;transform:scale(var(--eb-s,1))}#icon{position:absolute}#missing{position:absolute;inset:30%;border:12px solid #fcbc04;color:#fff;background:#481b20;font:40px sans-serif;padding:30px;text-align:center}</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="6" data-width="1920" data-height="1080"><div id="eb-stage"><div id="icon"></div></div></div>
+<script>(()=>{
+ const EB=window.__eb||{W:1920,H:1080};const V=window.__hyperframes?.getVariables?.()||{};
+ const name=String(V.animation??'check-success');
+ window.__ebAnimations=window.__ebAnimations||{};
+ const data=window.__ebAnimations[name];
+ const holder=document.getElementById('icon'),size=Math.max(100,Math.min(900,Number(V.size)||400));
+ Object.assign(holder.style,{left:(EB.W-size)/2+'px',top:(EB.H-size)/2+'px',width:size+'px',height:size+'px'});
+ const tl=gsap.timeline({paused:true});
+ if(!data){holder.innerHTML='<div id="missing">Animation missing</div>';tl.to({},{duration:6});window.__timelines=window.__timelines||{};window.__timelines.main=tl;return;}
+ const anim=lottie.loadAnimation({container:holder,renderer:'svg',loop:false,autoplay:false,animationData:JSON.parse(JSON.stringify(data))});
+ const seconds=6; // fixed slot: changing the chosen animation is an appearance edit
+ const frame=()=>{if(anim.isLoaded)anim.goToAndStop(Math.min(Math.max(0,anim.totalFrames-1),tl.time()*data.fr),true);};
+ // One source of time: the same paused main timeline that the viewer and movie renderer seek.
+ tl.to({},{duration:seconds,onUpdate:frame,ease:'none'},0);
+ window.__timelines=window.__timelines||{};window.__timelines.main=tl;
+ const ready=()=>frame();
+ if(anim.isLoaded)ready();else anim.addEventListener('DOMLoaded',ready);
+})();</script></body></html>

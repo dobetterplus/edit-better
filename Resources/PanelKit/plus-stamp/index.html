@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"x","type":"number","label":"Where the + lands, percent of frame width from the left","default":72,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"y","type":"number","label":"Where the + lands, percent of frame height from the top (held above the caption zone while captionSafe is on)","default":34,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"size","type":"number","label":"Size, px (Trailer A: 50 in the tag slab, 160 beside a word)","default":160,"min":16,"max":600,"step":1,"unit":"px"},{"id":"spin","type":"number","label":"How far it spins as it lands, in turns (Trailer A: 0.5)","default":0.5,"min":0,"max":3,"step":0.05},{"id":"color","type":"color","label":"Plus color","default":"#fcbc04"},{"id":"hold","type":"number","label":"Seconds the + stays after it has landed","default":2,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Shrink away at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Plus Stamp</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #art { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); overflow: hidden; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <svg id="art" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <path id="plus" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" visibility="hidden" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Plus Stamp (Trailer A v6, lifted) =================
+      // The gold "+" lands with a spring on its size and its turn, exactly as it spins into the "+ tag" slab
+      // (edits/channel-trailer-ab/from-scratch/index.html line 425-426: kp = spring(t, 200, 13),
+      // size = S * kp, turn = (1 - kp) * PI) and drawn with the trailer's plusPath (arm thickness 0.31).
+      // The trailer never shows the stamp leaving, so the exit is the one added move: it shrinks away with the
+      // same easeIn3 the trailer's swells use, turning another quarter turn.
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const color = (v, d) => { let c = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(c) ? c : d; };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const easeIn3 = (u) => u * u * u;
+      function spring(t, k = 170, c = 26) {           // Trailer A's step response 0 -> 1, mass 1
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+
+      // ---------- knobs ----------
+      const SIZE = num(V.size, 16, 600, 160);
+      const SPIN = num(V.spin, 0, 3, 0.5) * Math.PI * 2;
+      const COLOR = color(V.color, "#fcbc04");
+      const HOLD = num(V.hold, 0, 600, 2);
+      const EXIT = bool(V.exit, true);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP - 8 : FH - EDGE;   // lowest point the piece may reach
+      // spring(200, 13) overshoots about 20% in size; a turned + reaches 0.5235 x its size from the centre.
+      // Keep that peak inside the frame and above the caption zone.
+      const R = SIZE * 0.5235 * 1.2 + 4;
+      const X = clamp(num(V.x, 0, 100, 72) / 100 * FW, EDGE + R, FW - EDGE - R);
+      const Y = clamp(num(V.y, 0, 100, 34) / 100 * FH, EDGE + R, BOTTOM - R);
+
+      const LANDED = 1.1;                                   // spring(200, 13) has settled (listicle A uses the same 1.1 s)
+      const T_EXIT = LANDED + HOLD, EXIT_DUR = 0.3;
+      const TOTAL = EXIT ? T_EXIT + EXIT_DUR + 1 / 30 : T_EXIT;
+
+      const art = document.getElementById("art");
+      art.setAttribute("viewBox", `0 0 ${FW} ${FH}`);   // SVG user units = stage px
+      const plus = document.getElementById("plus");
+      plus.setAttribute("fill", COLOR);
+      function draw(t) {
+        const kp = spring(t, 200, 13);
+        let size = SIZE * kp, rot = (1 - kp) * SPIN;
+        if (EXIT && t > T_EXIT) { const u = easeIn3(clamp((t - T_EXIT) / EXIT_DUR, 0, 1)); size *= 1 - u; rot -= u * Math.PI / 2; }
+        if (!(size > 0.5)) { plus.setAttribute("visibility", "hidden"); return; }
+        plus.setAttribute("visibility", "visible");
+        plus.setAttribute("transform", `translate(${X.toFixed(2)} ${Y.toFixed(2)}) rotate(${(rot * 180 / Math.PI).toFixed(3)}) scale(${(size / 100).toFixed(4)})`);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

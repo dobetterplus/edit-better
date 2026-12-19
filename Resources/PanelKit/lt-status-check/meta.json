@@ -1,0 +1,6 @@
+{
+  "id": "lt-status-check",
+  "name": "Status Check",
+  "createdAt": "2026-10-10T16:00:00.000Z",
+  "description": "Move from a progress state to a completed result."
+}

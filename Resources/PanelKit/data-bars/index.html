@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"value1","type":"number","label":"Bar 1 value","default":12,"min":0,"max":100000,"step":1},{"id":"value2","type":"number","label":"Bar 2 value","default":19,"min":0,"max":100000,"step":1},{"id":"value3","type":"number","label":"Bar 3 value","default":24,"min":0,"max":100000,"step":1},{"id":"value4","type":"number","label":"Bar 4 value","default":33,"min":0,"max":100000,"step":1},{"id":"value5","type":"number","label":"Bar 5 value","default":46,"min":0,"max":100000,"step":1},{"id":"label1","type":"string","label":"Bar 1 label","default":"Jun"},{"id":"label2","type":"string","label":"Bar 2 label","default":"Jul"},{"id":"label3","type":"string","label":"Bar 3 label","default":"Aug"},{"id":"label4","type":"string","label":"Bar 4 label","default":"Sep"},{"id":"label5","type":"string","label":"Bar 5 label","default":"Oct"},{"id":"copy1","type":"string","label":"Text: Hours back, per month","default":"Hours back, per month"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Bar Chart</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #base { position: absolute; left: 540px; top: 720px; width: 840px; height: 8px; background: #fff; transform-origin: 0 50%; }
+      .bar { position: absolute; width: 112px; transform-origin: 50% 100%; will-change: transform; }
+      .bar .fill { position: absolute; inset: 0; background: linear-gradient(180deg, #1666ba 0%, #08488f 100%); }
+      .bar.last .fill { background: #fcbc04; }
+      .val { position: absolute; width: 160px; text-align: center; font-size: 46px; font-weight: 800; color: #fff; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      .mo { position: absolute; width: 160px; text-align: center; top: 742px; font-size: 30px; font-weight: 600; color: #dbe7f5; letter-spacing: 0.08em; text-transform: uppercase; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      #kicker { position: absolute; left: 540px; top: 150px; font-size: 34px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #fff; white-space: nowrap; overflow: hidden; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      #kicker span { display: inline-block; }
+      #tag { position: absolute; left: 1436px; top: 236px; padding: 14px 26px; background: #fcbc04; color: #040b18; font-size: 58px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; transform-origin: 0% 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="kicker"><span data-library-copy="copy1">Hours back, per month</span></div>
+        <div id="bars"></div>
+        <div id="base"></div>
+        <div id="tag">+39%</div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const DATA = [[String(EB_VALUES.label1??"Jun"),Number(EB_VALUES.value1??12)],[String(EB_VALUES.label2??"Jul"),Number(EB_VALUES.value2??19)],[String(EB_VALUES.label3??"Aug"),Number(EB_VALUES.value3??24)],[String(EB_VALUES.label4??"Sep"),Number(EB_VALUES.value4??33)],[String(EB_VALUES.label5??"Oct"),Number(EB_VALUES.value5??46)]];
+        const MAXV = Math.max(50,...DATA.map(row=>row[1])), MAXH = 470, BW = 112, STEP = 176, X0 = 580, BASE = 720;
+        const holder = document.getElementById("bars");
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#base", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.inOut" }, 0.05);
+        tl.fromTo("#kicker span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, 0.2);
+        DATA.forEach(([m, v], i) => {
+          const h = (v / MAXV) * MAXH, x = X0 + i * STEP;
+          const bar = document.createElement("div"); bar.className = "bar" + (i === DATA.length - 1 ? " last" : "");
+          bar.innerHTML = '<div class="fill"></div>';
+          Object.assign(bar.style, { left: x + "px", top: BASE - h + "px", height: h + "px" });
+          const val = document.createElement("div"); val.className = "val"; val.textContent = "0";
+          Object.assign(val.style, { left: x + BW / 2 - 80 + "px", top: BASE - h - 66 + "px" });
+          const mo = document.createElement("div"); mo.className = "mo"; mo.textContent = m;
+          Object.assign(mo.style, { left: x + BW / 2 - 80 + "px" });
+          holder.append(bar, val, mo);
+          const at = 0.45 + i * 0.13;
+          // bar grows with an overshoot; its number rides the top edge and counts
+          tl.fromTo(bar, { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "back.out(1.25)" }, at);
+          const c = { v: 0 };
+          tl.fromTo(val, { y: h }, { y: 0, duration: 0.9, ease: "back.out(1.25)" }, at);
+          tl.fromTo(val, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, at);
+          tl.fromTo(c, { v: 0 }, { v, duration: 0.8, ease: "power2.out", onUpdate: () => { val.textContent = Math.round(c.v); } }, at);
+          tl.fromTo(mo, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, at + 0.1);
+        });
+        // callout: the gold tag slams in from past the right edge onto the last bar
+        tl.fromTo("#tag", { x: 700, rotation: 8 }, { x: 0, rotation: -4, duration: 0.55, ease: "expo.out" }, 1.75);
+        tl.to("#tag", { keyframes: [{ scale: 1.1, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }] }, 2.25);
+        // earlier bars dip back slightly so the gold one owns the frame
+        tl.to(".bar:not(.last) .fill", { opacity: 0.55, duration: 0.4, ease: "power1.out" }, 2.2);
+        // exit: bars drop into the baseline right to left, baseline retracts
+        tl.to("#tag", { x: 700, rotation: 8, duration: 0.45, ease: "expo.in" }, 4.4);
+        tl.to(".bar", { scaleY: 0, duration: 0.4, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 4.5);
+        tl.to(".val", { y: (i) => (DATA[i][1] / MAXV) * MAXH, opacity: 0, duration: 0.4, ease: "power3.in", stagger: { each: 0.05, from: "end" } }, 4.5);
+        tl.to([".mo", "#kicker span"], { opacity: 0, duration: 0.3 }, 4.6);
+        tl.to("#base", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.4, ease: "expo.in" }, 4.8);
+        tl.set({}, {}, 5.3);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

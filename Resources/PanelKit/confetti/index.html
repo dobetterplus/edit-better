@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"amount","type":"number","label":"How many pieces","default":160,"min":40,"max":400,"step":1},{"id":"seed","type":"number","label":"Pattern (change it for a different throw; the same number always throws the same way)","default":7,"min":1,"max":9999,"step":1}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Confetti</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      .p { position: absolute; left: 0; top: 0; will-change: transform; }
+      .plus { position: absolute; left: 0; top: 0; width: 21px; height: 21px; will-change: transform; }
+      .plus::before, .plus::after { content: ""; position: absolute; background: #fcbc04; }
+      .plus::before { left: 7px; top: 0; width: 7px; height: 21px; }
+      .plus::after { left: 0; top: 7px; width: 21px; height: 7px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="field"></div></div>
+    </div>
+    <script>
+      // FX-READ E3: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const V = window.__hyperframes?.getVariables?.() || {};
+      const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+      window.__confetti = { amount: Math.round(num(V.amount, 40, 400, 160)), seed: Math.round(num(V.seed, 1, 9999, 7)), W: EB_LIBRARY.W };
+    </script>
+    <script>
+      (() => {
+        const { amount, seed, W } = window.__confetti;
+        // Deterministic: a seeded generator (mulberry32), never Math.random, so the same values throw the same way every render.
+        let a = seed >>> 0;
+        const rand = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        const COLORS = ['#fcbc04', '#fcbc04', '#fcbc04', '#ffffff', '#ffffff', '#1666ba', '#1666ba', '#08488f'];
+        const T = 2.8;          // the whole burst; every piece has fallen past the bottom edge before it ends
+        const field = document.getElementById('field');
+        const tl = gsap.timeline({ paused: true });
+        for (let i = 0; i < amount; i++) {
+          const left = i % 2 === 0;
+          const plus = rand() < 0.12;
+          const el = document.createElement('div');
+          if (plus) el.className = 'plus';
+          else {
+            el.className = 'p';
+            el.style.width = (12 + rand() * 10).toFixed(2) + 'px';
+            el.style.height = (7 + rand() * 4).toFixed(2) + 'px';
+            el.style.background = COLORS[Math.floor(rand() * COLORS.length)];
+          }
+          field.appendChild(el);
+          // two cannons just past the bottom corners (pieces fly in from behind the frame edge)
+          const x0 = left ? -30 : W + 30, y0 = 1110;
+          const delay = rand() * 0.14;
+          const up = 0.5 + rand() * 0.3;                       // seconds to the top of the arc
+          const apex = 40 + rand() * 560;                       // how high it goes, stage px from the top
+          const dir = left ? 1 : -1;
+          const xApex = x0 + dir * (0.15 + rand() * 0.45) * W;
+          const xEnd = xApex + dir * (rand() - 0.3) * 0.12 * W;
+          const yEnd = 1150 + rand() * 1400;                    // below the frame (some fall fast, some drift): gone before the burst ends
+          const down = T - 0.05 - delay - up;                   // falls with gravity (power1.in) after rising against it (power1.out)
+          const r0 = rand() * 360, spin = (rand() < 0.5 ? -1 : 1) * (360 + rand() * 540);
+          const flip = 0.12 + rand() * 0.16;
+          tl.set(el, { x: x0, y: y0, xPercent: -50, yPercent: -50, rotation: r0 }, 0);
+          tl.to(el, { y: apex, duration: up, ease: 'power1.out' }, delay);
+          tl.to(el, { y: yEnd, duration: down, ease: 'power1.in' }, delay + up);
+          tl.to(el, { x: xApex, duration: up, ease: 'power2.out' }, delay);
+          tl.to(el, { x: xEnd, duration: down, ease: 'sine.inOut' }, delay + up);
+          tl.to(el, { rotation: r0 + spin, duration: up + down, ease: 'none' }, delay);
+          tl.fromTo(el, { scaleY: 1 }, { scaleY: 0.15, duration: flip, ease: 'sine.inOut', yoyo: true, repeat: Math.max(1, Math.floor((T - delay) / flip) - 1) }, delay);
+        }
+        tl.set({}, {}, T);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

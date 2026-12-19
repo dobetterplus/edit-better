@@ -1,0 +1,140 @@
+{
+ "_doc": "WO11 teeth constants, little-endian float32 C-order; offset/bytes into constants.bin. Scalars are in 'scalars'.",
+ "tensors": {
+  "maskmem_tpos_enc": {
+   "shape": [
+    7,
+    64
+   ],
+   "offset": 0,
+   "bytes": 1792
+  },
+  "no_obj_ptr": {
+   "shape": [
+    256
+   ],
+   "offset": 1792,
+   "bytes": 1024
+  },
+  "no_mem_embed": {
+   "shape": [
+    256
+   ],
+   "offset": 2816,
+   "bytes": 1024
+  },
+  "no_mem_pos_enc": {
+   "shape": [
+    256
+   ],
+   "offset": 3840,
+   "bytes": 1024
+  },
+  "sparse_no_points": {
+   "shape": [
+    1,
+    2,
+    256
+   ],
+   "offset": 4864,
+   "bytes": 2048
+  },
+  "dense_no_mask": {
+   "shape": [
+    1,
+    256,
+    64,
+    64
+   ],
+   "offset": 6912,
+   "bytes": 4194304
+  },
+  "image_pe": {
+   "shape": [
+    1,
+    256,
+    64,
+    64
+   ],
+   "offset": 4201216,
+   "bytes": 4194304
+  },
+  "vision_pos_64": {
+   "shape": [
+    1,
+    256,
+    64,
+    64
+   ],
+   "offset": 8395520,
+   "bytes": 4194304
+  },
+  "memattn_key_cos": {
+   "shape": [
+    256,
+    128
+   ],
+   "offset": 12589824,
+   "bytes": 131072
+  },
+  "memattn_key_sin": {
+   "shape": [
+    256,
+    128
+   ],
+   "offset": 12720896,
+   "bytes": 131072
+  },
+  "edgetam_img_mean": {
+   "shape": [
+    3
+   ],
+   "offset": 12851968,
+   "bytes": 12
+  },
+  "edgetam_img_std": {
+   "shape": [
+    3
+   ],
+   "offset": 12851980,
+   "bytes": 12
+  },
+  "easyportrait_mean": {
+   "shape": [
+    3
+   ],
+   "offset": 12851992,
+   "bytes": 12
+  },
+  "easyportrait_std": {
+   "shape": [
+    3
+   ],
+   "offset": 12852004,
+   "bytes": 12
+  }
+ },
+ "scalars": {
+  "no_obj_embed_spatial": null,
+  "_no_obj_embed_spatial_doc": "not used by EdgeTAM's config (no_obj_embed_spatial false)",
+  "sigmoid_scale_for_mem_enc": 20.0,
+  "sigmoid_bias_for_mem_enc": -10.0,
+  "mask_as_output_scale": 20.0,
+  "mask_as_output_bias": -10.0,
+  "NO_OBJ_SCORE": -1024.0,
+  "num_maskmem": 7,
+  "max_obj_ptrs_in_encoder": 16,
+  "mem_tokens_per_frame": 512,
+  "mem_latents_1d": 256,
+  "mem_latents_2d": 256,
+  "obj_ptr_tokens_per_ptr": 4,
+  "memattn_max_tokens": 3648,
+  "memattn_pad_bias": -10000.0,
+  "maskmem_features_storage": "bfloat16 (round-to-nearest-even of fp32), as the torch predictor stores them",
+  "binarize_seed_mask_for_mem_enc": true,
+  "fill_hole_area": 0,
+  "_fill_hole_doc": "torch predictor asks for 8 but its CUDA kernel is absent on macOS, so it is skipped (the reference never filled holes)",
+  "image_size": 1024,
+  "easyportrait_teeth_class": 7
+ }
+}

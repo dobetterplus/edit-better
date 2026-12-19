@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Every census,","default":"Every census,"},{"id":"copy2","type":"string","label":"Text: checked.","default":"checked."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Character Cascade</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #block { position: absolute; left: 0; width: 1920px; top: 190px; text-align: center; perspective: 900px; }
+      .row { font-size: 176px; font-weight: 800; line-height: 1.04; letter-spacing: -0.035em; color: #fff; white-space: nowrap; text-shadow: 0 10px 44px rgba(4, 11, 24, 0.45); }
+      .row .c { display: inline-block; transform-style: preserve-3d; backface-visibility: hidden; will-change: transform; }
+      #r2wrap { position: relative; display: inline-block; } #r2 { color: #fcbc04; }
+      #tick { position: absolute; right: -170px; top: 34px; width: 150px; height: 150px; overflow: visible; }
+      #tick path { fill: none; stroke: #fcbc04; stroke-width: 22; stroke-linecap: square; stroke-linejoin: miter; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="block">
+          <div class="row" id="r1" data-library-copy="copy1">Every census,</div>
+          <div class="row"><span id="r2wrap"><span id="r2" data-library-copy="copy2">checked.</span><svg id="tick" viewBox="0 0 150 150"><path id="tp" d="M14 78 L58 122 L138 26" /></svg></span></div>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        const tl = gsap.timeline({ paused: true });
+        const s1 = SplitText.create("#r1", { type: "chars", charsClass: "c" });
+        const s2 = SplitText.create("#r2", { type: "chars", charsClass: "c" });
+        const tp = document.getElementById("tp");
+        const LEN = 62 + 128;   // tick path length (two straight legs)
+        gsap.set(tp, { strokeDasharray: LEN, strokeDashoffset: LEN });
+
+        // row 1: each letter flips down from behind the top, hinged at its baseline, cascading left to right
+        tl.fromTo(s1.chars, { rotationX: -100, y: -90, z: -200, transformOrigin: "50% 100% -30px" },
+          { rotationX: 0, y: 0, z: 0, duration: 0.85, ease: "back.out(1.5)", stagger: { each: 0.035 } }, 0.1);
+        // row 2 (gold): letters swing in on Y from the centre outward
+        tl.fromTo(s2.chars, { rotationY: (i) => (i < 4 ? -110 : 110), x: (i) => (i - 3.5) * 40, transformOrigin: "50% 50% -60px" },
+          { rotationY: 0, x: 0, duration: 0.9, ease: "expo.out", stagger: { each: 0.04, from: "center" } }, 0.75);
+        // the tick draws on as the last letter lands, with a punch on the whole gold word
+        tl.to(tp, { strokeDashoffset: 0, duration: 0.45, ease: "power3.inOut" }, 1.45);
+        tl.fromTo("#r2wrap", { scale: 1 }, { scale: 1.07, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "50% 60%" }, 1.85);
+        // a ripple runs back through row 1 (each letter dips and returns)
+        tl.to(s1.chars, { keyframes: { y: [0, 22, 0], rotationX: [0, 30, 0] }, duration: 0.5, ease: "sine.inOut", stagger: { each: 0.025 } }, 2.0);
+        // exit: letters fall away backwards from the right end
+        tl.to(s1.chars, { rotationX: 100, y: 80, z: -200, duration: 0.5, ease: "power3.in", stagger: { each: 0.02, from: "end" } }, 3.9);
+        tl.to(s2.chars, { rotationY: (i) => (i < 4 ? 100 : -100), duration: 0.45, ease: "power3.in", stagger: { each: 0.03, from: "edges" } }, 4.0);
+        tl.to(tp, { strokeDashoffset: LEN, duration: 0.3, ease: "power2.in" }, 4.0);
+        tl.set({}, {}, 4.8);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

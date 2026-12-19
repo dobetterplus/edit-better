@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Sign here","default":"Sign here"},{"id":"copy2","type":"string","label":"Text: Signed.","default":"Signed."},{"id":"copy3","type":"string","label":"Text: Before lunch.","default":"Before lunch."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Signature</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <script src="vendor/lottie_svg.min.js"></script>
+    <script src="assets/lottie-data.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #slab { position: absolute; left: 1020px; top: 170px; width: 760px; height: 540px; }
+      #slab .bg { position: absolute; inset: 0; background: #040b18; transform-origin: 100% 50%; }
+      #slab .bar { position: absolute; left: 0; top: 0; width: 100%; height: 10px; background: #fcbc04; transform-origin: 100% 50%; }
+      #slab .k { position: absolute; left: 44px; top: 40px; font-size: 26px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #9cc7ff; overflow: hidden; }
+      #slab .k span { display: inline-block; }
+      #lot { position: absolute; left: 80px; top: 90px; width: 600px; height: 440px; }
+      #txt { position: absolute; left: 150px; top: 250px; }
+      .ln { font-weight: 800; letter-spacing: -0.045em; line-height: 1.02; white-space: nowrap; text-shadow: 0 8px 40px rgba(4, 11, 24, 0.45); }
+      #a { font-size: 190px; color: #fff; }
+      #b { font-size: 112px; color: #fcbc04; overflow: hidden; padding: 0 12px 16px 0; }
+      .ln .c { display: inline-block; will-change: transform; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="slab"><div class="bg"></div><div class="bar"></div><div class="k"><span data-library-copy="copy1">Sign here</span></div><div id="lot"></div></div>
+        <div id="txt"><div class="ln" id="a" data-library-copy="copy2">Signed.</div><div class="ln" id="b" data-library-copy="copy3">Before lunch.</div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        // Lottie: free LottieFiles "sign here" animation (Lottie Simple License, see lottie/animations/MANIFEST.md),
+        // recolored to DoBetter with tools/lottie-prep.py and delayed 0.8 s inside the file.
+        window.__hfLottie = window.__hfLottie || [];
+        window.__hfLottie.push(lottie.loadAnimation({ container: document.getElementById("lot"), renderer: "svg", loop: false, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/signature-db.json"])) }));
+        const sa = SplitText.create("#a", { type: "chars", charsClass: "c" }), sb = SplitText.create("#b", { type: "chars", charsClass: "c" });
+        const tl = gsap.timeline({ paused: true });
+        // the slab wipes in from the right with its gold bar leading
+        tl.fromTo("#slab .bar", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "expo.out" }, 0.1);
+        tl.fromTo("#slab .bg", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 0.2);
+        tl.fromTo("#slab .k span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "expo.out" }, 0.5);
+        // signature draws 0.8 to 2.0 s; then "Signed." stamps in letter by letter, heavy
+        tl.fromTo(sa.chars, { scale: 2.6, opacity: 0, y: -40 }, { scale: 1, opacity: 1, y: 0, duration: 0.32, ease: "power4.in", stagger: 0.06 }, 1.85);
+        tl.to("#txt", { keyframes: [{ x: -8, duration: 0.04 }, { x: 6, duration: 0.04 }, { x: 0, duration: 0.05 }] }, 2.5);
+        tl.fromTo(sb.chars, { yPercent: 120, rotation: 12 }, { yPercent: 0, rotation: 0, duration: 0.55, ease: "expo.out", stagger: 0.025 }, 2.55);
+        tl.fromTo("#slab", { rotation: 0 }, { rotation: -2.5, duration: 0.4, ease: "back.out(3)", transformOrigin: "100% 100%" }, 2.0);
+        // exit
+        tl.to(sb.chars, { yPercent: 120, duration: 0.35, ease: "power3.in", stagger: 0.015 }, 4.5);
+        tl.to(sa.chars, { y: -700, rotation: -20, duration: 0.45, ease: "power3.in", stagger: 0.03 }, 4.6);
+        tl.to("#slab", { x: 1000, rotation: 6, duration: 0.55, ease: "expo.in" }, 4.75);
+        tl.set({}, {}, 5.5);
+        window.__timelines = window.__timelines || {};
+        const animations=window.__hfLottie || [];
+        const seekLottie=()=>animations.filter(a=>a.isLoaded).forEach(a=>a.goToAndStop(a.loop ? (tl.time()*a.frameRate)%a.totalFrames : Math.min(Math.max(0,a.totalFrames-1),tl.time()*a.frameRate),true));
+        tl.eventCallback('onUpdate',seekLottie);
+        window.__timelines["main"]=tl;
+        Promise.all(animations.map(a=>a.isLoaded?Promise.resolve():new Promise((resolve,reject)=>{
+          a.addEventListener('DOMLoaded',resolve);a.addEventListener('data_failed',()=>reject(Error('Animation missing')));
+        }))).then(seekLottie);
+      })();
+    </script>
+  </body>
+</html>

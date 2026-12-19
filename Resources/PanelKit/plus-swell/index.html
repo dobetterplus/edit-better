@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"color","type":"color","label":"Plus color","default":"#fcbc04"},{"id":"growSeconds","type":"number","label":"Seconds for the + to grow until it fills the frame (Trailer A: 0.55)","default":0.55,"min":0.2,"max":3,"step":0.05,"unit":"s"},{"id":"solidHold","type":"number","label":"Seconds the frame stays solid (put the cut underneath, in the middle of this)","default":0.33,"min":0.03,"max":3,"step":0.01,"unit":"s"},{"id":"fromX","type":"number","label":"Where it grows from, percent of frame width (Trailer A: 50 = centre)","default":50,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"fromY","type":"number","label":"Where it grows from, percent of frame height (held above the caption zone while captionSafe is on)","default":50,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"startSize","type":"number","label":"Size it starts at, px (Trailer A: 30)","default":30,"min":0,"max":600,"step":1,"unit":"px"},{"id":"landSize","type":"number","label":"Size it falls back to, px (0 = falls away to nothing; Trailer A landed at 160 beside a word)","default":0,"min":0,"max":600,"step":1,"unit":"px"},{"id":"landX","type":"number","label":"Where it lands, percent of frame width (only when landSize is above 0)","default":50,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"landY","type":"number","label":"Where it lands, percent of frame height (only when landSize is above 0; held above the caption zone while captionSafe is on)","default":50,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"landHold","type":"number","label":"Seconds a landed + stays before it leaves (only when landSize is above 0)","default":1.5,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"A landed + shrinks away at the end (only when landSize is above 0)","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Plus Swell</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #art { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); overflow: hidden; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <svg id="art" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <rect id="solid" x="0" y="0" width="1920" height="1080" visibility="hidden" />
+          <path id="plus" data-layout-allow-overflow d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" visibility="hidden" />
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Plus Swell (Trailer A v6, 20.2-20.9 s, lifted) =================
+      // The gold "+" grows until it fills the frame, holds solid while the cut happens underneath, then falls
+      // away. Every curve is Trailer A's own (edits/channel-trailer-ab/from-scratch/index.html):
+      //   grow  = drawPile lines 266-270: size 30 + 3600 * easeIn3(u), turn (1 - u) * 0.35 rad, from the centre
+      //           (drawLogo lines 528-533 is the same swell starting from a spot: position eases in with the size)
+      //   fall  = drawTitle lines 357-360: spring(170, 19), size 3600 -> landing size, turn (1 - k) * 0.4 rad,
+      //           plus a tiny 0.03 rad wobble once it has landed
+      //   shape = plusPath line 92: arm thickness 0.31 of the size
+      // The solid hold is the one thing added: the trailer cut on the single frame where the + filled the screen;
+      // a template needs a few frames so the cut can land underneath. Default 0.33 s (Chris: keep it short).
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const color = (v, d) => { let c = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(c) ? c : d; };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const lerp = (a, b, u) => a + (b - a) * u;
+      const easeIn3 = (u) => u * u * u;
+      function spring(t, k = 170, c = 26) {           // Trailer A's step response 0 -> 1, mass 1
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      function hash(n) { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+      function noise1(x, seed = 0) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i + seed * 101), hash(i + 1 + seed * 101), u) * 2 - 1; }
+
+      // ---------- knobs ----------
+      const COLOR = color(V.color, "#fcbc04");
+      const GROW = num(V.growSeconds, 0.2, 3, 0.55);
+      const HOLD = num(V.solidHold, 0.03, 3, 0.33);
+      const S0 = num(V.startSize, 0, 600, 30);
+      const LAND = num(V.landSize, 0, 600, 0);
+      const LAND_HOLD = num(V.landHold, 0, 600, 1.5);
+      const EXIT = bool(V.exit, true);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP - 8 : FH - EDGE;   // lowest point the piece may reach
+      // a spot at the frame edge or in the caption zone is pulled in, so a small + is never cut off
+      const spot = (px, py, size) => {
+        const r = size * 0.5235 * 1.04 + 4;   // farthest corner of a turned +, plus the spring's overshoot
+        return [clamp(px / 100 * FW, EDGE + r, FW - EDGE - r), clamp(py / 100 * FH, EDGE + r, BOTTOM - r)];
+      };
+      const [FX, FY] = spot(num(V.fromX, 0, 100, 50), num(V.fromY, 0, 100, 50), S0);
+      const [LX, LY] = spot(num(V.landX, 0, 100, 50), num(V.landY, 0, 100, 50), LAND);
+      const CX = FW / 2, CY = FH / 2;
+      const BIG = 3630;          // 30 + 3600: the trailer's full size; its horizontal arm covers 1920 x 1080 when square-on
+
+      // timing
+      const T_SOLID = GROW, T_FALL = GROW + HOLD;
+      // falling to nothing: the + is gone once the spring has carried it under 8 px for good
+      let FALL_END = 1.2;
+      if (LAND <= 0) { for (let s = 0; s < 1.5; s += 1 / 240) { if (Math.abs(lerp(3600, 0, spring(s, 170, 19))) < 8 && Math.abs(lerp(3600, 0, spring(s + 0.05, 170, 19))) < 8) { FALL_END = s; break; } } }
+      const T_LANDED = T_FALL + 1.0;                      // spring(170, 19) has settled
+      const T_EXIT = T_LANDED + LAND_HOLD;
+      const EXIT_DUR = 0.3;
+      const TOTAL = LAND <= 0 ? T_FALL + FALL_END + 1 / 30 : (EXIT ? T_EXIT + EXIT_DUR + 1 / 30 : T_EXIT);
+
+      const art = document.getElementById("art");
+      art.setAttribute("viewBox", `0 0 ${FW} ${FH}`);   // SVG user units = stage px
+      const plus = document.getElementById("plus");
+      const solid = document.getElementById("solid");
+      solid.setAttribute("width", FW); solid.setAttribute("height", FH);
+      plus.setAttribute("fill", COLOR); solid.setAttribute("fill", COLOR);
+      function put(x, y, size, rot) {
+        if (!(size > 0.5)) { plus.setAttribute("visibility", "hidden"); return; }
+        plus.setAttribute("visibility", "visible");
+        plus.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(rot * 180 / Math.PI).toFixed(3)}) scale(${(size / 100).toFixed(4)})`);
+      }
+      function draw(t) {
+        solid.setAttribute("visibility", "hidden");
+        if (t < T_SOLID) {                                   // grow
+          const e = easeIn3(clamp(t / GROW, 0, 1));
+          put(lerp(FX, CX, e), lerp(FY, CY, e), lerp(S0, BIG, e), (1 - clamp(t / GROW, 0, 1)) * 0.35);
+        } else if (t < T_FALL) {                             // solid: the cut goes underneath
+          put(CX, CY, BIG, 0);
+          solid.setAttribute("visibility", "visible");
+        } else {                                             // fall away
+          const lt = t - T_FALL;
+          if (LAND <= 0 && lt >= FALL_END) { put(0, 0, 0, 0); return; }
+          const k = spring(lt, 170, 19);
+          let size = lerp(3600, LAND, k), rot = (1 - k) * 0.4;
+          if (LAND > 0) rot += noise1(t * 2, 5) * 0.03 * k;
+          if (LAND > 0 && EXIT && t > T_EXIT) {              // a landed + leaves the way it came: accelerating away
+            const u = clamp((t - T_EXIT) / EXIT_DUR, 0, 1);
+            size *= 1 - easeIn3(u); rot += easeIn3(u) * Math.PI / 2;
+          }
+          put(lerp(CX, LX, k), lerp(CY, LY, k), Math.max(0, size), rot);
+        }
+      }
+
+      // one paused timeline; a single clock tween redraws on every seek
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

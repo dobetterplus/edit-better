@@ -1,0 +1,15 @@
+{
+  "value1": 12,
+  "value2": 19,
+  "value3": 24,
+  "value4": 33,
+  "value5": 46,
+  "label1": "Jun",
+  "label2": "Jul",
+  "label3": "Aug",
+  "label4": "Sep",
+  "label5": "Oct",
+  "copy1": "Hours back, per month",
+  "scale": 1,
+  "offsetY": 0
+}

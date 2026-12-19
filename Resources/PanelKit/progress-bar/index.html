@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"segments","type":"string","label":"Seconds per shot, comma separated; the bar fills once per shot and restarts on each cut (Trailer A: 2, 1.5, 1.8)","default":"2, 1.5, 1.8","placeholder":"2, 1.5, 1.8"},{"id":"x","type":"number","label":"Left end of the bar, percent of frame width (Trailer A: 15.1)","default":15.1,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"width","type":"number","label":"Bar length, percent of frame width (Trailer A: 69.8)","default":69.8,"min":1,"max":100,"step":0.1,"unit":"%"},{"id":"y","type":"number","label":"Top of the bar, percent of frame height. -1 = automatic: just above the caption zone (74.6) while captionSafe is on, Trailer A\u2019s own spot near the bottom (86.3) when it is off","default":-1,"min":-1,"max":100,"step":0.1,"unit":"%"},{"id":"thickness","type":"number","label":"Thickness, px (Trailer A: 18 on screen)","default":18,"min":2,"max":80,"step":1,"unit":"px"},{"id":"color","type":"color","label":"Bar color","default":"#fcbc04"},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Progress Bar</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #bar { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="bar"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Gold Progress Bar (Trailer A v6, 1.0-10.0 s, lifted) =================
+      // edits/channel-trailer-ab/from-scratch/index.html, drawPre lines 327-329: in each shot the bar fills
+      // left to right with an ease-in-out cubic over the shot's length minus 0.1 s, sits full for that last
+      // 0.1 s, and starts again from empty on the cut. Square ends, solid gold, no glow.
+      // In the trailer it ran under a boxed picture (on screen 1340 x 18 px, 290 px in from the left). Over
+      // full-frame footage the default keeps that length and thickness and sits it just above the caption zone
+      // (captionSafe on) or at the trailer's own height near the bottom (captionSafe off).
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const color = (v, d) => { let c = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(c) ? c : d; };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const easeInOut3 = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+      function parseSegs(v) {
+        let a = Array.isArray(v) ? v : String(v == null ? "" : v).split(/[\s,;|]+/);
+        a = a.map(Number).filter((x) => Number.isFinite(x) && x > 0).map((x) => Math.max(0.2, Math.min(600, x))).slice(0, 60);
+        return a.length ? a : [2, 1.5, 1.8];
+      }
+
+      // ---------- knobs ----------
+      const SEGS = parseSegs(V.segments);
+      const TH = num(V.thickness, 2, 80, 18);
+      let X = num(V.x, 0, 100, 15.1) / 100 * FW;
+      let W = num(V.width, 1, 100, 69.8) / 100 * FW;
+      X = clamp(X, EDGE, FW - EDGE - 20); W = clamp(W, 20, FW - EDGE - X);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP - 8 : FH - EDGE;   // lowest point the bar may reach
+      const YK = num(V.y, -1, 100, -1);
+      // automatic: just above the caption zone, or (captionSafe off) where Trailer A had it, 932 px down
+      const Y = clamp(YK < 0 ? (CAPTION_SAFE ? 806 : 932) : YK / 100 * FH, EDGE, BOTTOM - TH);
+      const COLOR = color(V.color, "#fcbc04");
+
+      const bar = document.getElementById("bar");
+      Object.assign(bar.style, { left: X + "px", top: Y + "px", height: TH + "px", background: COLOR });
+      const STARTS = []; let acc = 0; for (const d of SEGS) { STARTS.push(acc); acc += d; }
+      const TOTAL = acc;
+      function draw(t) {
+        let i = SEGS.length - 1;
+        while (i > 0 && t < STARTS[i]) i--;
+        const st = t - STARTS[i], len = SEGS[i];
+        const u = clamp(st / Math.max(0.05, len - 0.1), 0, 1);
+        const bw = easeInOut3(u);
+        bar.style.width = (bw > 0.01 ? W * bw : 0).toFixed(2) + "px";
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

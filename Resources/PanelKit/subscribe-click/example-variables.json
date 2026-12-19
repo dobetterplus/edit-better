@@ -1,0 +1,14 @@
+{
+  "buttons": "like, bell, subscribe",
+  "position": 85,
+  "side": "center",
+  "clickTimes": "",
+  "fill": "#a2c2e3",
+  "ink": "#08488f",
+  "clickedFill": "#08488f",
+  "clickedInk": "#a2c2e3",
+  "hold": 2.5,
+  "exit": true,
+  "captionSafe": false,
+  "subscribedLabel": "Subscribed"
+}

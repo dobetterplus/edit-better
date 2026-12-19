@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Animated Grid</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/lottie_svg.min.js"></script>
+    <script src="assets/lottie-data.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #glow { position: absolute; left: 960px; top: 540px; width: 1700px; height: 1700px; margin: -850px 0 0 -850px; background: radial-gradient(closest-side, rgba(22, 102, 186, 0.35), rgba(4, 11, 24, 0) 100%); }
+      .tile { position: absolute; width: 270px; height: 270px; background: #0b1f3f; will-change: transform; }
+      .tile::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 6px; background: #1666ba; }
+      .lot { position: absolute; left: 25px; top: 25px; width: 220px; height: 220px; }
+      #frame { position: absolute; width: 306px; height: 306px; border: 8px solid #fcbc04; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%"><div id="glow"></div><div id="grid"></div><div id="frame"></div></div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        // Lotties: free LottieFiles animations (Lottie Simple License; sources in lottie/animations/MANIFEST.md),
+        // recolored to DoBetter with tools/lottie-prep.py. One-shots carry their start delay inside the file; loops play from 0.
+        const FILES = [
+          ["email-envelope-line-db.json", true], ["document-verified-db.json", false], ["signature-sign-here-db.json", false],
+          ["calendar-page-db.json", true], ["chart-bars-trend-db.json", false], ["clock-hand-db.json", true],
+          ["shield-lock-db.json", false], ["contract-handshake-line-db.json", true], ["coins-exchange-db.json", true],
+        ];
+        const T = 270, G = 30, X0 = 960 - (3 * T + 2 * G) / 2, Y0 = 540 - (3 * T + 2 * G) / 2;
+        const grid = document.getElementById("grid");
+        window.__hfLottie = window.__hfLottie || [];
+        const tiles = FILES.map(([f, loop], i) => {
+          const t = document.createElement("div"); t.className = "tile";
+          const l = document.createElement("div"); l.className = "lot"; t.appendChild(l); grid.appendChild(t);
+          Object.assign(t.style, { left: X0 + (i % 3) * (T + G) + "px", top: Y0 + Math.floor(i / 3) * (T + G) + "px" });
+          window.__hfLottie.push(lottie.loadAnimation({ container: l, renderer: "svg", loop, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/" + f])) }));
+          return t;
+        });
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#glow", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: "power2.out" }, 0);
+        // tiles flip in along the diagonal, each from past the frame edge it's nearest to
+        tiles.forEach((t, i) => {
+          const c = i % 3, r = Math.floor(i / 3), at = 0.1 + (c + r) * 0.11;
+          tl.fromTo(t, { rotationY: -100, x: (c - 1) * 700, y: (r - 1) * 500, transformPerspective: 900 },
+            { rotationY: 0, x: 0, y: 0, duration: 0.65, ease: "expo.out" }, at);
+        });
+        // spotlight: the gold frame snaps from tile to tile, ending on the centre
+        const fr = document.getElementById("frame");
+        const pos = (i) => ({ left: X0 + (i % 3) * (T + G) - 18, top: Y0 + Math.floor(i / 3) * (T + G) - 18 });
+        gsap.set(fr, { ...pos(0), x: 0, y: 0, scale: 0 });
+        tl.fromTo(fr, { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "expo.out" }, 2.4);
+        [2, 8, 6, 4].forEach((k, j) => {
+          const p = pos(k);
+          tl.to(fr, { x: p.left - pos(0).left, y: p.top - pos(0).top, duration: 0.32, ease: "expo.inOut" }, 2.85 + j * 0.42);
+        });
+        tl.to(tiles[4], { keyframes: [{ scale: 1.08, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }] }, 4.4);
+        tl.to(fr, { keyframes: [{ scale: 1.08, duration: 0.12, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }] }, 4.4);
+        // exit: tiles flip away in reverse diagonal
+        tl.to(fr, { scale: 1.6, opacity: 0, duration: 0.3, ease: "expo.in" }, 5.4);
+        tiles.forEach((t, i) => {
+          const c = i % 3, r = Math.floor(i / 3);
+          tl.to(t, { rotationY: 100, x: (c - 1) * 700, y: (r - 1) * 500, duration: 0.5, ease: "expo.in" }, 5.45 + (4 - c - r) * 0.06);
+        });
+        tl.set({}, {}, 6.3);
+        window.__timelines = window.__timelines || {};
+        const animations=window.__hfLottie || [];
+        const seekLottie=()=>animations.filter(a=>a.isLoaded).forEach(a=>a.goToAndStop(a.loop ? (tl.time()*a.frameRate)%a.totalFrames : Math.min(Math.max(0,a.totalFrames-1),tl.time()*a.frameRate),true));
+        tl.eventCallback('onUpdate',seekLottie);
+        window.__timelines["main"]=tl;
+        Promise.all(animations.map(a=>a.isLoaded?Promise.resolve():new Promise((resolve,reject)=>{
+          a.addEventListener('DOMLoaded',resolve);a.addEventListener('data_failed',()=>reject(Error('Animation missing')));
+        }))).then(seekLottie);
+      })();
+    </script>
+  </body>
+</html>

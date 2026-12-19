@@ -1,0 +1,9 @@
+{
+  "threePiece": true,
+  "purpose": "title",
+  "lengthKnob": "hold",
+  "lengthMode": "add",
+  "minSeconds": 0.75,
+  "maxSeconds": 600,
+  "captionSafeKnob": "captionSafe"
+}

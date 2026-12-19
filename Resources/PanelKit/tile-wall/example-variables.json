@@ -1,0 +1,10 @@
+{
+  "images": "assets/img/1-proposals.jpg|assets/img/2-enrollment.jpg|assets/img/3-sales-calls.jpg|assets/img/4-deal-rooms.jpg|assets/img/5-meetings.jpg|assets/img/6-landing-pages.jpg|assets/img/7-workflow-maps.jpg",
+  "side": "right",
+  "tilt": 9.2,
+  "speed": 1,
+  "dim": true,
+  "hold": 4,
+  "exit": true,
+  "captionSafe": true
+}

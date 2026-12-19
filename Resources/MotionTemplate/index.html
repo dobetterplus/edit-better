@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"title","type":"string","label":"Title text","default":"Title"},{"id":"color","type":"color","label":"Text color","default":"#fcbc04"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      /* Stage policy (WO-08 delta 3.1 item 5): designW x 1080 stage px, scaled uniformly; the app sets --eb-w/--eb-h/--eb-s. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #title { position: absolute; left: 0; right: 0; top: 470px; text-align: center; font-family: "Sora", sans-serif; font-size: 120px; font-weight: 600; letter-spacing: -0.02em; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <h1 id="title" class="clip" data-start="0" data-duration="3" data-track-index="0">Title</h1>
+      </div>
+    </div>
+    <script>
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 };
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const el = document.getElementById("title");
+      el.textContent = typeof V.title === "string" ? V.title : "Title";
+      el.style.color = typeof V.color === "string" ? V.color : "#fcbc04";
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(el, { opacity: 0, x: -EB.W * 0.1 }, { opacity: 1, x: 0, duration: 0.6, ease: "power3.out" }, 0);
+      tl.to(el, { opacity: 0, x: EB.W * 0.1, duration: 0.5, ease: "power2.in" }, 2.4);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

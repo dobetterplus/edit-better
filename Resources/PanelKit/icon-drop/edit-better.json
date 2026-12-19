@@ -1,0 +1,99 @@
+{
+  "threePiece": true,
+  "purpose": "title",
+  "lengthKnob": "hold",
+  "lengthMode": "add",
+  "minSeconds": 0,
+  "maxSeconds": 600,
+  "captionSafeKnob": "captionSafe",
+  "variables": [
+    {
+      "id": "icon",
+      "type": "string",
+      "picker": "lucide",
+      "label": "First icon",
+      "default": "",
+      "placeholder": "Use the icon row below"
+    },
+    {
+      "id": "icons",
+      "type": "string",
+      "label": "Icons, left to right, separated by | (1-5 of: shield-check, heart-pulse, calendar-check, mail-check, file-check, badge-check, piggy-bank, clock, circle-check)",
+      "default": "shield-check|heart-pulse|calendar-check",
+      "placeholder": "shield-check|piggy-bank"
+    },
+    {
+      "id": "lineColor",
+      "type": "color",
+      "label": "Icon line color",
+      "default": "#fcbc04"
+    },
+    {
+      "id": "fillColor",
+      "type": "color",
+      "label": "Icon fill color",
+      "default": "#1666ba"
+    },
+    {
+      "id": "ground",
+      "type": "boolean",
+      "label": "Show the line they land on",
+      "default": true
+    },
+    {
+      "id": "groundColor",
+      "type": "color",
+      "label": "Landing line color",
+      "default": "#fcbc04"
+    },
+    {
+      "id": "size",
+      "type": "number",
+      "label": "Icon size (px at 1080 tall)",
+      "default": 250,
+      "min": 100,
+      "max": 420,
+      "step": 5,
+      "unit": "px"
+    },
+    {
+      "id": "y",
+      "type": "number",
+      "label": "Where they land, % of frame height",
+      "default": 75,
+      "min": 30,
+      "max": 95,
+      "step": 0.5,
+      "unit": "%"
+    },
+    {
+      "id": "hop",
+      "type": "boolean",
+      "label": "One happy hop after landing",
+      "default": true
+    },
+    {
+      "id": "hold",
+      "type": "number",
+      "label": "Hold after they settle",
+      "default": 2,
+      "min": 0,
+      "max": 600,
+      "step": 0.1,
+      "unit": "s"
+    },
+    {
+      "id": "exit",
+      "type": "boolean",
+      "label": "Animate out at the end",
+      "default": true
+    },
+    {
+      "id": "captionSafe",
+      "type": "boolean",
+      "label": "Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)",
+      "default": true
+    }
+  ],
+  "description": "Icons drop, draw, fill and hop."
+}

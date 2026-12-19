@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"items","type":"string","label":"List items, separated by |","default":"Intake|Triage|Draft|Follow-up","placeholder":"Intake|Triage|Draft|Send"},{"id":"heading","type":"string","label":"Heading (empty = none)","default":"What Claude handles"},{"id":"side","type":"enum","label":"Side of frame","default":"left","options":[{"value":"left","label":"Left third"},{"value":"right","label":"Right third"}]},{"id":"secondsPerItem","type":"number","label":"Seconds between items","default":1.2,"min":0.3,"max":60,"step":0.05,"unit":"s"},{"id":"itemTimes","type":"string","label":"Item land times, seconds from start, comma separated (overrides spacing)","default":"","placeholder":"0.8, 2.1, 3.4, 4.6"},{"id":"accent","type":"color","label":"Accent color","default":"#fcbc04"},{"id":"hold","type":"number","label":"Hold after last item","default":3,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Animate out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Listicle A - Plus Tag Stack</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Sora", sans-serif; background: transparent; }
+      #stage { position: absolute; inset: 0; }
+      #stage div { position: absolute; }
+      .txt { white-space: nowrap; line-height: 1; color: #ffffff; }
+      /* Option A: the approved "+ tag slab" from Trailer A v6, stacked one slab per item */
+      .slab { background: #08488f; }
+      .headslab { background: #1666ba; }
+      .win { overflow: hidden; }
+      .plus { display: block; }
+
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="stage"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ---------- shared listicle kit (same knobs in A, B, C) ----------
+      const SORA = {"600":[0.216,0.31,0.473,0.712,0.651,0.877,0.717,0.266,0.387,0.387,0.569,0.594,0.269,0.507,0.269,0.386,0.756,0.425,0.627,0.626,0.662,0.637,0.678,0.596,0.657,0.678,0.269,0.269,0.594,0.59,0.594,0.559,1.126,0.773,0.688,0.799,0.785,0.596,0.56,0.832,0.801,0.326,0.642,0.728,0.553,0.954,0.867,0.865,0.658,0.865,0.72,0.674,0.61,0.78,0.729,1.062,0.713,0.655,0.65,0.387,0.386,0.387,0.602,0.585,0.3,0.588,0.699,0.61,0.699,0.62,0.381,0.683,0.648,0.325,0.332,0.617,0.305,0.978,0.648,0.679,0.699,0.699,0.417,0.549,0.431,0.639,0.584,0.897,0.587,0.562,0.497,0.387,0.375,0.387,0.527],"700":[0.21,0.317,0.495,0.722,0.651,0.891,0.731,0.268,0.393,0.393,0.57,0.596,0.273,0.509,0.273,0.407,0.763,0.428,0.632,0.632,0.672,0.644,0.687,0.607,0.667,0.687,0.273,0.273,0.596,0.59,0.596,0.563,1.127,0.782,0.692,0.8,0.781,0.594,0.56,0.833,0.8,0.332,0.643,0.752,0.558,0.971,0.876,0.864,0.667,0.864,0.73,0.667,0.618,0.776,0.74,1.071,0.722,0.657,0.647,0.393,0.407,0.393,0.617,0.59,0.3,0.594,0.703,0.611,0.703,0.624,0.382,0.686,0.652,0.334,0.339,0.639,0.315,0.983,0.652,0.681,0.703,0.703,0.421,0.556,0.434,0.645,0.597,0.922,0.601,0.57,0.502,0.393,0.376,0.393,0.543],"800":[0.204,0.324,0.516,0.732,0.65,0.904,0.745,0.27,0.398,0.398,0.571,0.598,0.276,0.51,0.276,0.428,0.769,0.43,0.636,0.638,0.682,0.651,0.696,0.618,0.677,0.696,0.276,0.276,0.598,0.59,0.598,0.566,1.129,0.79,0.696,0.802,0.778,0.592,0.56,0.833,0.798,0.338,0.644,0.777,0.562,0.988,0.885,0.864,0.676,0.864,0.74,0.659,0.626,0.771,0.75,1.08,0.73,0.658,0.645,0.398,0.428,0.398,0.632,0.594,0.3,0.6,0.708,0.613,0.708,0.628,0.383,0.69,0.656,0.342,0.346,0.661,0.324,0.988,0.656,0.682,0.708,0.708,0.424,0.562,0.436,0.65,0.609,0.946,0.614,0.577,0.506,0.398,0.376,0.398,0.559]}; // Sora advance widths (em) for ASCII 32-126, weights 600/700/800, so layout never waits on font load
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const SAFE_TOP = 110;
+      const CAPTION_TOP = 842;            // bottom 22% of frame (y > 842) is the burned-in caption zone
+      // captionSafe on: the stack's bottom edge stays above the caption zone (spacing shrinks first, then step size, never overlap).
+      // The stack has always been capped at 812 (30 px inside the zone), so on and off lay out identically today; the cap is
+      // kept for "off" so YouTube cuts are frame-identical to the 10/6 render, and "on" can only ever tighten it.
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const SAFE_BOTTOM = CAPTION_SAFE ? Math.min(812, CAPTION_TOP - 30) : 812;
+      function parseItems(v) {
+        let a = null;
+        if (Array.isArray(v)) a = v;
+        else {
+          const s = String(v == null ? "" : v).trim();
+          if (s.startsWith("[")) { try { const j = JSON.parse(s); if (Array.isArray(j)) a = j; } catch (e) {} }
+          if (!a) a = s.split(/\s*(?:\||\n|·)\s*/);
+        }
+        a = a.map((x) => String(x).replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 7);
+        return a.length ? a : ["Intake", "Triage", "Draft", "Follow-up"];
+      }
+      function parseTimes(v) {
+        if (Array.isArray(v)) return v.map(Number).filter(Number.isFinite);
+        const s = String(v == null ? "" : v).trim();
+        return s ? s.split(/[\s,;|]+/).map(Number).filter(Number.isFinite) : [];
+      }
+      function textW(s, size, weight, track) {
+        const tbl = SORA[weight] || SORA[600]; let w = 0;
+        for (const ch of s) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? tbl[c - 32] : 0.68) + (track || 0); }
+        return w * size;
+      }
+      // Item i lands at itemTimes[i] if given (seconds from the overlay's start, so it can match when Chris says it),
+      // otherwise secondsPerItem apart. hold = seconds the full list stays up after the last item lands.
+      function schedule(n, hasHeading, entryDur, exitDur) {
+        const spi = num(V.secondsPerItem, 0.3, 60, 1.2);
+        const given = parseTimes(V.itemTimes);
+        const t = [];
+        for (let i = 0; i < n; i++) {
+          let x = i < given.length ? given[i] : (i === 0 ? (hasHeading ? 0.75 : 0.15) : t[i - 1] + spi);
+          if (i > 0) x = Math.max(x, t[i - 1] + 0.3);
+          t.push(Math.max(0, x));
+        }
+        const landed = t[n - 1] + entryDur;
+        const exitAt = landed + num(V.hold, 0, 600, 3);
+        const doExit = bool(V.exit, true);
+        return { t, exitAt, doExit, total: doExit ? exitAt + exitDur + 0.1 : Math.max(exitAt, landed + 0.1) };
+      }
+      const L = String(V.side || "left").toLowerCase() !== "right"; // true = list in the left third
+      const ACCENT = (() => { let a = String(V.accent || "").trim(); if (/^[0-9a-f]{3,8}$/i.test(a)) a = "#" + a; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(a) ? a : "#fcbc04"; })();
+      const items = parseItems(V.items);
+      const heading = String(V.heading == null ? "What Claude handles" : V.heading).replace(/\s+/g, " ").trim();
+      const px = (x, w) => (L ? x : FW - x - w); // x measured from the OUTER frame edge, mirrored for the right side
+      const stage = document.getElementById("stage");
+      function el(tag, cls, css, parent) {
+        const e = document.createElement(tag); if (cls) e.className = cls;
+        for (const k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k];
+        (parent || stage).appendChild(e); return e;
+      }
+      const NAVY = "#08488f", BLUE = "#1666ba";
+      // ---------- end kit ----------
+
+      // ================= Option A: "+ Tag Stack" =================
+      // Trailer A v6's "+ tag slab", one per item: the navy slab slides in from the frame edge, the gold +
+      // spins in, the word opens left to right. Spring constants are the trailer's own (from-scratch/index.html).
+      function spring(t, k, c) {
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      const springEase = (k, c, D) => (p) => (p >= 1 ? 1 : spring(p * D, k, c));
+      const SLIDE = springEase(240, 22, 0.9), SPIN = springEase(200, 13, 1.1), OPEN = springEase(160, 24, 1.0);
+
+      const tl = gsap.timeline({ paused: true });
+      const n = items.length, hasHead = heading.length > 0;
+      const X0 = 96;                       // trailer slab sat 96px in from the edge
+      const MAXW = 640 - X0 - 4;           // stay inside the outer third
+      // geometry is the trailer slab scaled down (trailer: 132px slab, 76px Bold label, + 50px at x66, word at x116)
+      let slabH = 96, gap = 18, headH = 64, headGap = 18;
+      const headBlock0 = hasHead ? headH + headGap : 0;
+      const need = headBlock0 + n * slabH + (n - 1) * gap;
+      const f = Math.min(1, (SAFE_BOTTOM - SAFE_TOP) / need);
+      slabH *= f; gap *= f; headH *= f; headGap *= f;
+      const g = slabH / 132;
+      let size = 76 * g;
+      const longest = Math.max(...items.map((s) => textW(s, 1, 700, -0.02)));
+      size = Math.max(16, Math.min(size, (MAXW - 190 * g) / longest));
+      const headText = heading;
+      let hs = headH * 0.53;
+      if (hasHead) hs = Math.min(hs, (MAXW - 82 * g - 24) / textW(headText, 1, 700, -0.01));
+      const headBlock = hasHead ? headH + headGap : 0;
+      const blockH = headBlock + n * slabH + (n - 1) * gap;
+      const top = Math.round(Math.max(SAFE_TOP, Math.min(SAFE_BOTTOM - blockH, 470 - blockH / 2)));
+      const dir = L ? -1 : 1;              // slabs come in from (and leave toward) the outer frame edge
+      const CLOSED = "inset(0% 100% 0% 0%)", OPENED = "inset(0% 0% 0% 0%)";
+      const plusSVG = (sz) => `<svg class="plus" width="${sz}" height="${sz}" viewBox="-50 -50 100 100"><path fill="${ACCENT}" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z"/></svg>`;
+
+      // heading: a bright-blue slab with the same slide + word-open
+      let head = null;
+      if (hasHead) {
+        const tw = textW(headText, hs, 700, -0.01), hw = Math.round(tw + 82 * g + 24);
+        head = el("div", "headslab", { left: px(X0, hw), top, width: hw, height: headH });
+        const win = el("div", "win", { left: 41 * g - 6, top: 0, width: tw + 30, height: headH, clipPath: CLOSED }, head);
+        const t = el("div", "txt", { left: 6, top: headH / 2 - 0.475 * hs, fontSize: hs, fontWeight: 700, letterSpacing: "-0.01em" }, win);
+        t.textContent = headText;
+        head._w = hw;
+        tl.fromTo(head, { x: dir * (hw + 140) }, { x: 0, duration: 0.9, ease: SLIDE }, 0);
+        tl.fromTo(win, { clipPath: CLOSED }, { clipPath: OPENED, duration: 1.0, ease: OPEN }, 0.08);
+      }
+
+      const S = schedule(n, hasHead, 0.9, 0.52 + n * 0.06);
+      const slabs = [];
+      items.forEach((label, i) => {
+        const T = S.t[i];
+        const tw = textW(label, size, 700, -0.02);
+        const W = Math.round(tw + 190 * g);
+        const y = top + headBlock + i * (slabH + gap);
+        const slab = el("div", "slab", { left: px(X0, W), top: y, width: W, height: slabH });
+        const ps = 50 * g;
+        const plus = el("div", "", { left: 66 * g - ps / 2, top: slabH / 2 - ps / 2, width: ps, height: ps }, slab);
+        plus.innerHTML = plusSVG(ps);
+        const win = el("div", "win", { left: 110 * g, top: 0, width: tw + 40 * g, height: slabH, clipPath: CLOSED }, slab);
+        const t = el("div", "txt", { left: 6 * g, top: slabH / 2 - 0.475 * size, fontSize: size, fontWeight: 700, letterSpacing: "-0.02em" }, win);
+        t.textContent = label;
+        slab._w = W;
+        slabs.push(slab);
+        tl.fromTo(slab, { x: dir * (W + 140) }, { x: 0, duration: 0.9, ease: SLIDE }, T);
+        // force3D: false keeps the spinning + on Chrome's normal paint path. With GSAP's default (force3D "auto") the + got a
+        // translate3d while it spun, so Chrome raised it to its own GPU layer and picked that layer's raster scale by its own
+        // timing: the same frame came out different from one render to the next (K2, 10/6). Painted, it is a pure function of t.
+        tl.fromTo(plus, { scale: 0, rotation: 180 }, { scale: 1, rotation: 0, duration: 1.1, ease: SPIN, force3D: false }, T + 0.05);
+        tl.fromTo(win, { clipPath: CLOSED }, { clipPath: OPENED, duration: 1.0, ease: OPEN }, T + 0.08);
+      });
+
+      // exit: slabs slide back out to the edge, bottom first, heading last
+      if (S.doExit) {
+        slabs.slice().reverse().forEach((s, k) => {
+          tl.fromTo(s, { x: 0 }, { x: dir * (s._w + 140), duration: 0.42, ease: "power3.in", immediateRender: false }, S.exitAt + k * 0.06);
+        });
+        if (head) tl.fromTo(head, { x: 0 }, { x: dir * (head._w + 140), duration: 0.42, ease: "power3.in", immediateRender: false }, S.exitAt + n * 0.06);
+      }
+      tl.set({}, {}, S.total);
+      window.__timelines["main"] = tl;
+
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Less","default":"Less"},{"id":"copy2","type":"string","label":"Text: admin.","default":"admin."},{"id":"copy3","type":"string","label":"Text: More","default":"More"},{"id":"copy4","type":"string","label":"Text: advising.","default":"advising."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Flyby Type</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #040b18; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #040b18; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #glow { position: absolute; left: 960px; top: 540px; width: 1800px; height: 1800px; margin: -900px 0 0 -900px; background: radial-gradient(closest-side, rgba(22, 102, 186, 0.55), rgba(8, 72, 143, 0.18) 55%, rgba(4, 11, 24, 0) 100%); }
+      #ghost { position: absolute; left: 960px; top: 540px; width: 1300px; height: 1300px; margin: -650px 0 0 -650px; overflow: visible; }
+      #ghost path { fill: none; stroke: rgba(156, 199, 255, 0.14); stroke-width: 1.2; }
+      #cam { position: absolute; inset: 0; }
+      .row { position: absolute; left: 0; width: 1920px; text-align: center; white-space: nowrap; }
+      #r1 { top: 250px; } #r2 { top: 575px; }
+      .w { display: inline-block; font-size: 205px; font-weight: 800; letter-spacing: -0.045em; line-height: 1; color: #fff; white-space: nowrap; will-change: transform; margin: 0 26px; }
+      #w4 { color: #fcbc04; }
+      #w4 .c { display: inline-block; }
+      #slash { position: absolute; left: 160px; top: 527px; width: 1600px; height: 12px; background: #1666ba; transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="glow"></div>
+        <svg id="ghost" viewBox="-60 -60 120 120"><path d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" /></svg>
+        <div id="cam">
+          <div class="row" id="r1"><div class="w" id="w1" data-library-copy="copy1">Less</div><div class="w" id="w2" data-library-copy="copy2">admin.</div></div>
+          <div id="slash"></div>
+          <div class="row" id="r2"><div class="w" id="w3" data-library-copy="copy3">More</div><div class="w" id="w4" data-library-copy="copy4">advising.</div></div>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        const tl = gsap.timeline({ paused: true });
+        const s4 = SplitText.create("#w4", { type: "chars", charsClass: "c" });
+        // slow camera push over the whole piece, background plus turns slowly
+        tl.fromTo("#cam", { scale: 1 }, { scale: 1.05, duration: 4.9, ease: "none", transformOrigin: "50% 50%" }, 0);
+        tl.fromTo("#ghost", { rotation: -8, scale: 0.9 }, { rotation: 8, scale: 1.05, duration: 5.6, ease: "none" }, 0);
+        tl.fromTo("#glow", { scale: 0.7, opacity: 0.5 }, { scale: 1.1, opacity: 1, duration: 2.5, ease: "power2.out" }, 0);
+        // "Less" rushes past camera from huge to size, "admin." skids in from past the right edge
+        tl.fromTo("#w1", { scale: 6, x: -500, y: 300, transformOrigin: "50% 50%" }, { scale: 1, x: 0, y: 0, duration: 0.55, ease: "expo.out" }, 0.15);
+        tl.fromTo("#w2", { x: 1300, skewX: -30 }, { x: 0, skewX: 0, duration: 0.6, ease: "expo.out" }, 0.45);
+        // the divider slashes across, pushing line 1 back into the dark
+        tl.fromTo("#slash", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.inOut" }, 1.25);
+        tl.to(["#w1", "#w2"], { opacity: 0.28, duration: 0.5, ease: "power2.out" }, 1.55);
+        // "More" drops from above the frame, "advising." letters rise from below the frame, one after another
+        tl.fromTo("#w3", { y: -900, rotation: -6 }, { y: 0, rotation: 0, duration: 0.6, ease: "expo.out" }, 1.6);
+        tl.fromTo(s4.chars, { y: 700, rotation: (i) => (i % 2 ? 10 : -10) }, { y: 0, rotation: 0, duration: 0.7, ease: "expo.out", stagger: 0.035 }, 1.85);
+        // payoff hit: gold word punches, slash flashes gold
+        tl.fromTo("#w4", { scale: 1 }, { scale: 1.05, duration: 0.15, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "0% 60%" }, 2.55);
+        tl.fromTo("#slash", { backgroundColor: "#1666ba" }, { backgroundColor: "#fcbc04", duration: 0.2, ease: "none" }, 2.55);
+        // exit: everything blows past camera
+        tl.to("#cam", { scale: 3.2, opacity: 0, duration: 0.6, ease: "expo.in" }, 4.9);
+        tl.set({}, {}, 5.6);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

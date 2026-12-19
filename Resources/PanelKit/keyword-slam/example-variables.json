@@ -1,0 +1,18 @@
+{
+  "words": "Real work.",
+  "size": 250,
+  "x": 17.2,
+  "y": 58.3,
+  "beat": 0.42,
+  "slam": 1.9,
+  "plus": true,
+  "goldWord": false,
+  "underline": false,
+  "keyWord": 0,
+  "textColor": "#ffffff",
+  "accent": "#fcbc04",
+  "shadow": true,
+  "hold": 0.88,
+  "exit": true,
+  "captionSafe": true
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"icon","type":"string","picker":"lucide","label":"First icon","default":"","placeholder":"Use the icon row below"},{"id":"icons","type":"string","label":"Icons, left to right, separated by | (1-5 of: shield-check, heart-pulse, calendar-check, mail-check, file-check, badge-check, piggy-bank, clock, circle-check)","default":"shield-check|heart-pulse|calendar-check","placeholder":"shield-check|piggy-bank"},{"id":"lineColor","type":"color","label":"Icon line color","default":"#fcbc04"},{"id":"fillColor","type":"color","label":"Icon fill color","default":"#1666ba"},{"id":"ground","type":"boolean","label":"Show the line they land on","default":true},{"id":"groundColor","type":"color","label":"Landing line color","default":"#fcbc04"},{"id":"size","type":"number","label":"Icon size (px at 1080 tall)","default":250,"min":100,"max":420,"step":5,"unit":"px"},{"id":"y","type":"number","label":"Where they land, % of frame height","default":75,"min":30,"max":95,"step":0.5,"unit":"%"},{"id":"hop","type":"boolean","label":"One happy hop after landing","default":true},{"id":"hold","type":"number","label":"Hold after they settle","default":2,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Animate out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Icon Drop</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <script src="assets/icons.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      .ic { position: absolute; overflow: visible; }
+      .ic svg { width: 100%; height: 100%; overflow: visible; }
+      .ic .ln { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .shadow { position: absolute; background: rgba(4, 11, 24, 0.55); border-radius: 50%; }
+      #ground { position: absolute; height: 8px; transform-origin: 50% 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="ground"></div>
+        <div id="icons"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+        // Converted for Edit Better My Titles from motion-addons/examples/ic-draw-fill-bounce (EA helper, 10/26).
+        // Three-piece: drop, draw, fill and the optional hop all happen in the intro; then nothing moves until the exit.
+        // (The example's hop sat in the middle; here it runs right after landing so the hold is perfectly still.)
+        gsap.registerPlugin(DrawSVGPlugin);
+        const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app
+        const FW = EB.W, FH = EB.H;
+        const CAPTION_TOP = 842; // bottom 22% of the frame is the burned-in caption zone
+        const HF = window.__hyperframes || {};
+        const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+        const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+        const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+        const color = (v, d) => { let a = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(a)) a = "#" + a; return /^#[0-9a-f]{3,8}$/i.test(a) ? a : d; };
+        const ICONS={};
+        const requested=String(V.icons || 'shield-check|heart-pulse|calendar-check');
+        let names=requested.split(/[\s|,]+/).map(s=>s.trim().toLowerCase()).filter(Boolean).slice(0,5);
+        if (V.icon) { if(names.length) names[0]=String(V.icon);else names=[String(V.icon)]; }
+        // The local payload loads before timeline construction; unknown names draw a visible placeholder.
+        window.__ebIcons=window.__ebIcons||{};
+        names.forEach(name=>{if(window.__ebIcons[name])ICONS[name]=window.__ebIcons[name];});
+        names.forEach(name=>{if(!ICONS[name]) ICONS[name]={body:0,svg:'<rect x="2" y="2" width="20" height="20"/><path d="m5 5 14 14m0-14L5 19"/>'};});
+        const LINE = color(V.lineColor, "#fcbc04"), FILL = color(V.fillColor, "#1666ba"), GCOL = color(V.groundColor, "#fcbc04");
+        const SHOW_GROUND = bool(V.ground, true), HOP = bool(V.hop, true);
+        const HOLD = num(V.hold, 0, 600, 2), EXIT = bool(V.exit, true), SAFE = bool(V.captionSafe, true);
+        const n = names.length;
+        // size: the knob, shrunk so the row fits inside 88% of the frame width
+        let SZ = num(V.size, 100, 420, 250);
+        const gapFor = (sz) => sz * 1.68;              // the example: 250 px icons, 420 px apart
+        SZ = Math.min(SZ, (FW * 0.88) / (gapFor(1) * (n - 1) + 1.2));
+        const GAP = gapFor(SZ);
+        // the landing line; the hop rises 0.6 x size, the squash widens 1.22x; the shadow sits on the line
+        let BASE = FH * num(V.y, 30, 95, 75) / 100;
+        const lowest = SAFE ? CAPTION_TOP - 24 : FH - 24;  // shadow (+20) and line (+8) stay above the caption zone
+        BASE = Math.max(SZ * 1.1 + 0.6 * SZ + 40, Math.min(BASE, lowest));
+        const X0 = FW / 2 - (GAP * (n - 1)) / 2;
+
+        const ground = document.getElementById("ground");
+        const gw = Math.min(FW * 0.92, GAP * (n - 1) + SZ * 2.6);
+        Object.assign(ground.style, { left: FW / 2 - gw / 2 + "px", top: BASE + 2 + "px", width: gw + "px", background: GCOL, display: SHOW_GROUND ? "block" : "none" });
+        const holder = document.getElementById("icons");
+        const tl = gsap.timeline({ paused: true });
+        if (SHOW_GROUND) tl.fromTo(ground, { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.inOut" }, 0.05);
+        let settled = 0.75;
+        const boxes = [], shadows = [];
+        names.forEach((name, i) => {
+          const cx = X0 + i * GAP;
+          const sh = document.createElement("div"); sh.className = "shadow"; holder.appendChild(sh);
+          Object.assign(sh.style, { left: cx - SZ * 0.4 + "px", top: BASE - SZ * 0.024 + "px", width: SZ * 0.8 + "px", height: SZ * 0.104 + "px" });
+          const box = document.createElement("div"); box.className = "ic"; holder.appendChild(box);
+          Object.assign(box.style, { left: cx - SZ / 2 + "px", top: BASE - SZ - SZ * 0.04 + "px", width: SZ + "px", height: SZ + "px" });
+          box.innerHTML = `<svg viewBox="0 0 24 24"><g class="fillg"></g><g class="lines">${ICONS[name].svg}</g></svg>`;
+          const lines = box.querySelectorAll(".lines > *");
+          lines.forEach((el) => { el.classList.add("ln"); el.setAttribute("stroke", LINE); });
+          const body = lines[ICONS[name].body].cloneNode(); body.removeAttribute("class"); body.setAttribute("fill", FILL); body.setAttribute("stroke", "none");
+          box.querySelector(".fillg").appendChild(body);
+          const fall = BASE + 60;                      // starts above the top of the frame (enters past the edge)
+          const t0 = 0.35 + i * 0.28;
+          // 1. drop in from above the frame, squash on landing
+          tl.fromTo(box, { y: -fall }, { y: 0, duration: 0.55, ease: "power3.in" }, t0);
+          tl.to(box, { keyframes: [{ scaleX: 1.22, scaleY: 0.74, duration: 0.09, ease: "power2.out" }, { scaleX: 0.92, scaleY: 1.1, duration: 0.14, ease: "power2.inOut" }, { scaleX: 1, scaleY: 1, duration: 0.25, ease: "elastic.out(1, 0.5)" }], transformOrigin: "50% 100%" }, t0 + 0.55);
+          tl.fromTo(sh, { scaleX: 0.1, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.55, ease: "power3.in" }, t0);
+          // 2. lines draw on during the fall
+          tl.fromTo(lines, { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "power2.inOut", stagger: 0.07 }, t0 + 0.05);
+          // 3. the fill pours in after landing (CSS fillOpacity, see VENDOR.md lessons)
+          tl.fromTo(body, { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.35, ease: "power1.out" }, t0 + 0.75);
+          let end = Math.max(t0 + 0.55 + 0.48, t0 + 0.05 + 0.8 + 0.07 * (lines.length - 1), t0 + 1.1);
+          // 4. one happy hop, one after another, then still
+          if (HOP) {
+            const hop = Math.max(0.35 + (n - 1) * 0.28 + 1.15, 2.0) + i * 0.16;
+            tl.to(box, { keyframes: [{ scaleX: 1.12, scaleY: 0.86, duration: 0.1, ease: "power2.out" }, { y: -SZ * 0.6, scaleX: 0.94, scaleY: 1.08, duration: 0.28, ease: "power2.out" }, { y: 0, scaleX: 1, scaleY: 1, duration: 0.26, ease: "power2.in" }, { scaleX: 1.12, scaleY: 0.88, duration: 0.07 }, { scaleX: 1, scaleY: 1, duration: 0.25, ease: "elastic.out(1, 0.5)" }] }, hop);
+            tl.to(sh, { keyframes: [{ scaleX: 1, duration: 0.1 }, { scaleX: 0.55, opacity: 0.5, duration: 0.28, ease: "power2.out" }, { scaleX: 1, opacity: 1, duration: 0.26, ease: "power2.in" }] }, hop);
+            end = Math.max(end, hop + 0.96);
+          }
+          settled = Math.max(settled, end);
+          boxes.push(box); shadows.push(sh);
+        });
+        // 5. exit: spring up and out past the top of the frame
+        const exitAt = settled + HOLD;
+        let total = exitAt + 0.05;
+        if (EXIT) {
+          boxes.forEach((box, i) => {
+            // a squash, then a jump up and out (the old back.in dipped the icons into the caption zone first)
+            tl.to(box, { keyframes: [{ scaleX: 1.12, scaleY: 0.86, duration: 0.1, ease: "power2.out" }, { y: -(BASE + 120), scaleX: 0.94, scaleY: 1.08, duration: 0.42, ease: "power3.in" }], transformOrigin: "50% 100%" }, exitAt + i * 0.08);
+            tl.to(shadows[i], { scaleX: 0, opacity: 0, duration: 0.4, ease: "power2.in" }, exitAt + i * 0.08);
+          });
+          if (SHOW_GROUND) tl.to(ground, { scaleX: 0, duration: 0.45, ease: "expo.in" }, exitAt + 0.35);
+          total = Math.max(exitAt + (n - 1) * 0.08 + 0.5, exitAt + 0.8) + 0.1;
+        }
+        tl.set({}, {}, total);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

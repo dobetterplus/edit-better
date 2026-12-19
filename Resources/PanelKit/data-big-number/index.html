@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"number","type":"number","label":"Number","default":1284,"min":0,"max":1000000,"step":1},{"id":"copy1","type":"string","label":"Text: hours","default":"hours"},{"id":"copy2","type":"string","label":"Text: back","default":"back"},{"id":"copy3","type":"string","label":"Text: this","default":"this"},{"id":"copy4","type":"string","label":"Text: year","default":"year"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Big Number</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #grp { position: absolute; left: 0; width: 1920px; top: 140px; text-align: center; }
+      #numwrap { position: relative; display: inline-block; }
+      #num { font-size: 330px; font-weight: 800; letter-spacing: -0.055em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 14px 60px rgba(4, 11, 24, 0.5); white-space: nowrap; }
+      #plus { position: absolute; right: -150px; top: 10px; width: 130px; height: 130px; overflow: visible; }
+      #bar { position: relative; margin: 6px auto 0; width: 1040px; height: 16px; background: #fcbc04; transform-origin: 50% 50%; }
+      #lab { margin-top: 30px; font-size: 64px; font-weight: 700; letter-spacing: -0.02em; color: #fff; white-space: nowrap; text-shadow: 0 6px 30px rgba(4, 11, 24, 0.5); }
+      #lab .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0 2px 8px; margin-bottom: -8px; }
+      #lab .w span { display: inline-block; }
+      #lab .g { color: #fcbc04; }
+      .spk { position: absolute; left: 50%; top: 50%; width: 30px; height: 8px; margin: -4px 0 0 -15px; background: #fcbc04; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="grp">
+          <div id="numwrap"><div id="num">0</div>
+            <svg id="plus" viewBox="-60 -60 120 120"><path fill="#fcbc04" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" /></svg>
+            <div id="sparks"></div>
+          </div>
+          <div id="bar"></div>
+          <div id="lab"><span class="w"><span data-library-copy="copy1">hours</span></span> <span class="w"><span class="g" data-library-copy="copy2">back</span></span> <span class="w"><span data-library-copy="copy3">this</span></span> <span class="w"><span data-library-copy="copy4">year</span></span></div>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const TARGET = Number(EB_VALUES.number??1284);
+        const num = document.getElementById("num");
+        const c = { v: 0 };
+        const fmt = (v) => Math.round(v).toLocaleString("en-US");
+        const sp = document.getElementById("sparks");
+        const sparks = Array.from({ length: 10 }, (_, i) => {
+          const d = document.createElement("div"); d.className = "spk"; sp.appendChild(d);
+          const a = (i / 10) * Math.PI * 2 + 0.3;
+          return { d, x: Math.cos(a) * 520, y: Math.sin(a) * 260, r: (a * 180) / Math.PI };
+        });
+        const tl = gsap.timeline({ paused: true });
+        // the number punches up from tiny and its scale climbs with the value (counting-dynamic-scale)
+        tl.fromTo("#numwrap", { scale: 0.35, y: 120 }, { scale: 1, y: 0, duration: 2.0, ease: "power2.out" }, 0.1);
+        tl.fromTo(c, { v: 0 }, { v: TARGET, duration: 2.0, ease: "power3.out", onUpdate: () => { num.textContent = fmt(c.v); } }, 0.1);
+        // landing hit: overshoot, sparks, the plus stamps on
+        tl.to("#numwrap", { keyframes: [{ scale: 1.1, duration: 0.1, ease: "power2.out" }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.35)" }] }, 2.1);
+        sparks.forEach((s) => tl.fromTo(s.d, { x: 0, y: 0, rotation: s.r, opacity: 1, scaleX: 0.3 }, { x: s.x, y: s.y, opacity: 0, scaleX: 2, duration: 0.6, ease: "expo.out", immediateRender: false }, 2.1));
+        tl.fromTo("#plus", { scale: 4, rotation: -135, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 0.45, ease: "back.out(1.8)" }, 2.15);
+        tl.fromTo("#bar", { scaleX: 0 }, { scaleX: 1, duration: 0.55, ease: "expo.out" }, 2.2);
+        // label words rise one at a time inside their own masks
+        tl.fromTo("#lab .w span", { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: "expo.out", stagger: 0.08 }, 2.35);
+        // idle: plus slowly turns
+        tl.fromTo("#plus", { rotation: 0 }, { rotation: 90, duration: 2.0, ease: "power1.inOut", immediateRender: false }, 2.7);
+        // exit: number zooms past camera, the rest collapses
+        tl.to("#lab .w span", { yPercent: -110, duration: 0.35, ease: "power2.in", stagger: 0.04 }, 4.7);
+        tl.to("#bar", { scaleX: 0, duration: 0.4, ease: "expo.in" }, 4.75);
+        tl.to("#numwrap", { scale: 5, opacity: 0, duration: 0.55, ease: "expo.in" }, 4.85);
+        tl.set({}, {}, 5.5);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

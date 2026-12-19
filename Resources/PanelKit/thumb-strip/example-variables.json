@@ -1,0 +1,9 @@
+{
+  "images": "assets/img/th-m1.jpg|assets/img/th-m2.jpg|assets/img/th-m3.jpg|assets/img/th-m4.jpg|assets/img/th-m5.jpg|assets/img/th-m6.jpg|assets/img/th-f1.jpg|assets/img/th-f2.jpg",
+  "y": -1,
+  "tileHeight": 160,
+  "speed": 430,
+  "hold": 2.55,
+  "exit": true,
+  "captionSafe": true
+}

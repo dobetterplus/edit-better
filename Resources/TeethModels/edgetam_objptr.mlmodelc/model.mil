@@ -1,0 +1,17 @@
+program(1.0)
+[buildInfo = dict<tensor<string, []>, tensor<string, []>>({{"coremlc-component-MIL", "3600.16.1"}, {"coremlc-version", "3600.25.2"}, {"coremltools-component-torch", "2.14.1"}, {"coremltools-source-dialect", "TorchScript"}, {"coremltools-version", "9.0"}})]
+{
+    func main<ios17>(tensor<fp32, [1, 256]> token) {
+            tensor<fp32, [256]> p_layers_0_bias = const()[name = tensor<string, []>("p_layers_0_bias"), val = tensor<fp32, [256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(64)))];
+            tensor<fp32, [256, 256]> p_layers_0_weight = const()[name = tensor<string, []>("p_layers_0_weight"), val = tensor<fp32, [256, 256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(1152)))];
+            tensor<fp32, [256]> p_layers_1_bias = const()[name = tensor<string, []>("p_layers_1_bias"), val = tensor<fp32, [256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(263360)))];
+            tensor<fp32, [256, 256]> p_layers_1_weight = const()[name = tensor<string, []>("p_layers_1_weight"), val = tensor<fp32, [256, 256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(264448)))];
+            tensor<fp32, [256]> p_layers_2_bias = const()[name = tensor<string, []>("p_layers_2_bias"), val = tensor<fp32, [256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(526656)))];
+            tensor<fp32, [256, 256]> p_layers_2_weight = const()[name = tensor<string, []>("p_layers_2_weight"), val = tensor<fp32, [256, 256]>(BLOBFILE(path = tensor<string, []>("@model_path/weights/weight.bin"), offset = tensor<uint64, []>(527744)))];
+            tensor<fp32, [1, 256]> input_1 = linear(bias = p_layers_0_bias, weight = p_layers_0_weight, x = token)[name = tensor<string, []>("linear_0")];
+            tensor<fp32, [1, 256]> input_3 = relu(x = input_1)[name = tensor<string, []>("input_3")];
+            tensor<fp32, [1, 256]> input_5 = linear(bias = p_layers_1_bias, weight = p_layers_1_weight, x = input_3)[name = tensor<string, []>("linear_1")];
+            tensor<fp32, [1, 256]> input = relu(x = input_5)[name = tensor<string, []>("input")];
+            tensor<fp32, [1, 256]> ptr = linear(bias = p_layers_2_bias, weight = p_layers_2_weight, x = input)[name = tensor<string, []>("linear_2")];
+        } -> (ptr);
+}

@@ -1,0 +1,8 @@
+{
+  "purpose": "title",
+  "lengthKnob": "segments",
+  "lengthMode": "lastSegment",
+  "minSeconds": 0.2,
+  "maxSeconds": 600,
+  "captionSafeKnob": "captionSafe"
+}

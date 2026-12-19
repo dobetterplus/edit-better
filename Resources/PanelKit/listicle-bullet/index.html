@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"setID","type":"string","label":"List id (every clip of one list shares it; Add a List writes it)","default":""},{"id":"text","type":"string","label":"Bullet text","default":"Intake"},{"id":"row","type":"number","label":"Row in the list (1 = top)","default":1,"min":1,"max":7,"step":1},{"id":"rows","type":"number","label":"Rows in the list","default":4,"min":1,"max":7,"step":1},{"id":"hasHeading","type":"boolean","label":"The list has a heading above it","default":true},{"id":"fitItems","type":"string","label":"Every item of the list, separated by | (sizes all bullets alike; empty = this bullet alone)","default":"Intake|Triage|Draft|Follow-up"},{"id":"side","type":"enum","label":"Side of frame","default":"left","options":[{"value":"left","label":"Left third"},{"value":"right","label":"Right third"}]},{"id":"accent","type":"color","label":"Accent color","default":"#fcbc04"},{"id":"hold","type":"number","label":"Hold before leaving (the timeline length decides; this only sets the still middle of the render)","default":1,"min":0.5,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Animate out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true},{"id":"moveX","type":"number","label":"Move right (px of a 1080-high frame; negative = left)","default":0,"min":-2000,"max":2000,"step":1,"unit":"px"},{"id":"moveY","type":"number","label":"Move down (px of a 1080-high frame; negative = up)","default":0,"min":-1080,"max":1080,"step":1,"unit":"px"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Listicle Bullet - one + tag slab</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Sora", sans-serif; background: transparent; }
+      #stage { position: absolute; inset: 0; }
+      #stage div { position: absolute; }
+      .txt { white-space: nowrap; line-height: 1; color: #ffffff; }
+      /* Option A: the approved "+ tag slab" from Trailer A v6, stacked one slab per item */
+      .slab { background: #08488f; }
+      .headslab { background: #1666ba; }
+      .win { overflow: hidden; }
+      .plus { display: block; }
+
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="stage"></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ---------- shared listicle kit (listicle-a's own numbers; one slab per clip) ----------
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      /* eb-list-fit:begin (pure: no page, no globals. ListicleSet runs this exact block, with the knob values this clip
+         renders with, to refuse a bullet that can't fit: the rule and the picture can't drift apart) */
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const clean = (s) => String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+      function parseItems(v) {
+        let a = null;
+        if (Array.isArray(v)) a = v;
+        else {
+          const s = String(v == null ? "" : v).trim();
+          if (s.startsWith("[")) { try { const j = JSON.parse(s); if (Array.isArray(j)) a = j; } catch (e) {} }
+          if (!a) a = s.split(/\s*(?:\||\n|·)\s*/);
+        }
+        return a.map(clean).filter(Boolean).slice(0, 7);
+      }
+      const SORA = {"600":[0.216,0.31,0.473,0.712,0.651,0.877,0.717,0.266,0.387,0.387,0.569,0.594,0.269,0.507,0.269,0.386,0.756,0.425,0.627,0.626,0.662,0.637,0.678,0.596,0.657,0.678,0.269,0.269,0.594,0.59,0.594,0.559,1.126,0.773,0.688,0.799,0.785,0.596,0.56,0.832,0.801,0.326,0.642,0.728,0.553,0.954,0.867,0.865,0.658,0.865,0.72,0.674,0.61,0.78,0.729,1.062,0.713,0.655,0.65,0.387,0.386,0.387,0.602,0.585,0.3,0.588,0.699,0.61,0.699,0.62,0.381,0.683,0.648,0.325,0.332,0.617,0.305,0.978,0.648,0.679,0.699,0.699,0.417,0.549,0.431,0.639,0.584,0.897,0.587,0.562,0.497,0.387,0.375,0.387,0.527],"700":[0.21,0.317,0.495,0.722,0.651,0.891,0.731,0.268,0.393,0.393,0.57,0.596,0.273,0.509,0.273,0.407,0.763,0.428,0.632,0.632,0.672,0.644,0.687,0.607,0.667,0.687,0.273,0.273,0.596,0.59,0.596,0.563,1.127,0.782,0.692,0.8,0.781,0.594,0.56,0.833,0.8,0.332,0.643,0.752,0.558,0.971,0.876,0.864,0.667,0.864,0.73,0.667,0.618,0.776,0.74,1.071,0.722,0.657,0.647,0.393,0.407,0.393,0.617,0.59,0.3,0.594,0.703,0.611,0.703,0.624,0.382,0.686,0.652,0.334,0.339,0.639,0.315,0.983,0.652,0.681,0.703,0.703,0.421,0.556,0.434,0.645,0.597,0.922,0.601,0.57,0.502,0.393,0.376,0.393,0.543],"800":[0.204,0.324,0.516,0.732,0.65,0.904,0.745,0.27,0.398,0.398,0.571,0.598,0.276,0.51,0.276,0.428,0.769,0.43,0.636,0.638,0.682,0.651,0.696,0.618,0.677,0.696,0.276,0.276,0.598,0.59,0.598,0.566,1.129,0.79,0.696,0.802,0.778,0.592,0.56,0.833,0.798,0.338,0.644,0.777,0.562,0.988,0.885,0.864,0.676,0.864,0.74,0.659,0.626,0.771,0.75,1.08,0.73,0.658,0.645,0.398,0.428,0.398,0.632,0.594,0.3,0.6,0.708,0.613,0.708,0.628,0.383,0.69,0.656,0.342,0.346,0.661,0.324,0.988,0.656,0.682,0.708,0.708,0.424,0.562,0.436,0.65,0.609,0.946,0.614,0.577,0.506,0.398,0.376,0.398,0.559]}; // Sora advance widths (em) for ASCII 32-126, weights 600/700/800, so layout never waits on font load
+      function textW(s, size, weight, track) {
+        const tbl = SORA[weight] || SORA[600]; let w = 0;
+        for (const ch of s) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? tbl[c - 32] : 0.68) + (track || 0); }
+        return w * size;
+      }
+      const MIN_SIZE = 16, LINE = 1.15;       // the text-size floor (stage px) and the line pitch of a two-line bullet (em)
+      // The narrowest two-line split of a text at a space (the widest line as small as it can be); one word = one line.
+      function split2(s) {
+        const words = s.split(" ");
+        let lines = [s], w = textW(s, 1, 700, -0.02);
+        for (let i = 1; i < words.length; i++) {
+          const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
+          const m = Math.max(textW(a, 1, 700, -0.02), textW(b, 1, 700, -0.02));
+          if (m < w) { w = m; lines = [a, b]; }
+        }
+        return { lines, w };
+      }
+      // The set's layout (listicle-a's, for `rows` items): positions and sizes depend on the stage width, the row count,
+      // the heading's presence and the set's texts only, never on this clip's times, so sliding a bullet never moves it.
+      // Text that fits on one line at >= 16 px is sized exactly as listicle-a sizes it. Otherwise every text may take two
+      // lines and the set shares one size, never below 16 px: a text that still doesn't fit is listed in `tooLong`
+      // (ListicleSet refuses it; a bullet rendered anyway shrinks under 16 px rather than leave the frame).
+      function listLayout(FW, captionSafe, rows, hasHead, fitTexts) {
+        const SAFE_TOP = 110, CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) is the burned-in caption zone
+        const SAFE_BOTTOM = captionSafe ? Math.min(812, CAPTION_TOP - 30) : 812;
+        const X0 = 96;                                   // trailer slab sat 96px in from the edge
+        // listicle-a's 640-px outer third (MAXW 540 at 16:9 and 6K, identical); a portrait stage narrower than
+        // 640 + 96 keeps the same 96-px margin on the inner side too, so the column stays inside the frame.
+        const MAXW = Math.min(640, FW - X0) - X0 - 4;
+        let slabH = 96, gap = 18, headH = 64, headGap = 18;
+        const headBlock0 = hasHead ? headH + headGap : 0;
+        const need = headBlock0 + rows * slabH + (rows - 1) * gap;
+        const f = Math.min(1, (SAFE_BOTTOM - SAFE_TOP) / need);
+        slabH *= f; gap *= f; headH *= f; headGap *= f;
+        const g = slabH / 132;
+        const base = 76 * g, avail = MAXW - 190 * g;   // the slab adds 190 g around its text (+ mark, padding)
+        const one = Math.min(base, avail / Math.max(...fitTexts.map((s) => textW(s, 1, 700, -0.02))));
+        let size, wrap = false, tooLong = [];
+        if (one >= MIN_SIZE) size = one;
+        else {
+          wrap = true;
+          const w2 = fitTexts.map((s) => split2(s).w);
+          size = Math.min(base, (0.8 * slabH) / (2 * LINE), avail / Math.max(...w2));
+          tooLong = w2.map((w, i) => (w * MIN_SIZE > avail ? i : -1)).filter((i) => i >= 0);
+        }
+        const lines = (s) => (wrap && textW(s, size, 700, -0.02) > avail ? split2(s).lines : [s]);
+        const headBlock = hasHead ? headH + headGap : 0;
+        const blockH = headBlock + rows * slabH + (rows - 1) * gap;
+        const top = Math.round(Math.max(SAFE_TOP, Math.min(SAFE_BOTTOM - blockH, 470 - blockH / 2)));
+        return { X0, MAXW, slabH, gap, headH, g, size, headBlock, top, avail, wrap, tooLong, lines };
+      }
+      // One bullet's place in its set, from its knobs alone (V = the values it renders with). The render below draws
+      // exactly this; ListicleSet runs it with the same values and refuses the bullet when its own text (the last of
+      // `fit`) is in `Y.tooLong`.
+      function bulletFit(FW, V) {
+        const rows = Math.round(num(V.rows, 1, 7, 4));
+        const row = Math.round(num(V.row, 1, rows, 1)) - 1;     // 0-based slot in the set
+        const label = clean(V.text) || "Item";
+        const hasHead = bool(V.hasHeading, true);
+        const fit = parseItems(V.fitItems == null ? "" : V.fitItems).concat([label]);
+        return { rows, row, label, hasHead, fit, Y: listLayout(FW, bool(V.captionSafe, true), rows, hasHead, fit) };
+      }
+      /* eb-list-fit:end */
+      const L = String(V.side || "left").toLowerCase() !== "right"; // true = list in the left third
+      const MOVE_X = num(V.moveX, -2000, 2000, 0), MOVE_Y = num(V.moveY, -1080, 1080, 0);
+      // x measured from the OUTER frame edge, mirrored for the right side; the position knob moves this clip only
+      const px = (x, w) => (L ? x : FW - x - w) + MOVE_X;
+      const stage = document.getElementById("stage");
+      function el(tag, cls, css, parent) {
+        const e = document.createElement(tag); if (cls) e.className = cls;
+        for (const k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k];
+        (parent || stage).appendChild(e); return e;
+      }
+      function spring(t, k, c) {
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      const springEase = (k, c, D) => (p) => (p >= 1 ? 1 : spring(p * D, k, c));
+      const SLIDE = springEase(240, 22, 0.9), SPIN = springEase(200, 13, 1.1), OPEN = springEase(160, 24, 1.0);
+      const CLOSED = "inset(0% 100% 0% 0%)", OPENED = "inset(0% 0% 0% 0%)";
+      const dir = L ? -1 : 1;              // slabs come in from (and leave toward) the outer frame edge
+      // One clip's clock: IN from 0 (slab slide 0.9 s, + spin to 1.15 s, word open to 1.08 s), the still HOLD, then
+      // the set's exit: every clip of a set has the same OUT length (0.52 + rows x 0.06 + 0.1 s, listicle-a's) and its
+      // own slide starts `delay` into it, so clips that END together leave bottom first, heading last, as listicle-a does.
+      const IN_END = 1.15;
+      const exitAt = IN_END + num(V.hold, 0.5, 600, 1);
+      const doExit = bool(V.exit, true);
+      const tl = gsap.timeline({ paused: true });
+      // ---------- end kit ----------
+
+      // ================= one bullet: listicle-a's "+ tag slab" for ONE item =================
+      const { rows, row, label, Y } = bulletFit(FW, V);
+      const ACCENT = (() => { let a = String(V.accent || "").trim(); if (/^[0-9a-f]{3,8}$/i.test(a)) a = "#" + a; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(a) ? a : "#fcbc04"; })();
+      const plusSVG = (sz) => `<svg class="plus" width="${sz}" height="${sz}" viewBox="-50 -50 100 100"><path fill="${ACCENT}" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z"/></svg>`;
+      const g = Y.g, size = Y.size, slabH = Y.slabH;
+      const lines = Y.lines(label);   // one line, or two when the set had to wrap
+      const tw = Math.max(...lines.map((s) => textW(s, size, 700, -0.02)));
+      const W = Math.round(tw + 190 * g);
+      const y = Y.top + Y.headBlock + row * (slabH + Y.gap) + MOVE_Y;
+      const slab = el("div", "slab", { left: px(Y.X0, W), top: y, width: W, height: slabH });
+      const ps = 50 * g;
+      const plus = el("div", "", { left: 66 * g - ps / 2, top: slabH / 2 - ps / 2, width: ps, height: ps }, slab);
+      plus.innerHTML = plusSVG(ps);
+      const win = el("div", "win", { left: 110 * g, top: 0, width: tw + 40 * g, height: slabH, clipPath: CLOSED }, slab);
+      lines.forEach((s, i) => {
+        const t = el("div", "txt", { left: 6 * g, top: slabH / 2 - 0.475 * size + (i - (lines.length - 1) / 2) * LINE * size, fontSize: size, fontWeight: 700, letterSpacing: "-0.02em" }, win);
+        t.textContent = s;
+      });
+      tl.fromTo(slab, { x: dir * (W + 140) }, { x: 0, duration: 0.9, ease: SLIDE }, 0);
+      // force3D: false keeps the spinning + on Chrome's normal paint path (listicle-a, K2 10/6: deterministic frames).
+      tl.fromTo(plus, { scale: 0, rotation: 180 }, { scale: 1, rotation: 0, duration: 1.1, ease: SPIN, force3D: false }, 0.05);
+      tl.fromTo(win, { clipPath: CLOSED }, { clipPath: OPENED, duration: 1.0, ease: OPEN }, 0.08);
+      const exitDur = 0.52 + rows * 0.06;
+      if (doExit) tl.fromTo(slab, { x: 0 }, { x: dir * (W + 140), duration: 0.42, ease: "power3.in", immediateRender: false }, exitAt + (rows - 1 - row) * 0.06);
+      tl.set({}, {}, doExit ? exitAt + exitDur + 0.1 : exitAt + 0.1);
+      window.__timelines["main"] = tl;
+
+      })();
+    </script>
+  </body>
+</html>

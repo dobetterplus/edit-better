@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"shape","type":"number","label":"Arrow shape, LenoFX Hand Drawn Arrow 1-7 (1 straight, 2 arc, 3 loop, 4 S-curl, 5 hook, 6 drop-in curve, 7 corkscrew down)","default":2,"min":1,"max":7,"step":1},{"id":"tipX","type":"number","label":"Where the tip lands, percent of frame width from the left","default":62,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"tipY","type":"number","label":"Where the tip lands, percent of frame height from the top (held above the caption zone, max 77)","default":40,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"angle","type":"number","label":"Direction the head points, degrees clockwise (0 right, 90 down, 180 left, -90 up)","default":40,"min":-360,"max":360,"step":1,"unit":"deg"},{"id":"size","type":"number","label":"Size (1 = LenoFX size: shape 1 is about 600 px long)","default":1,"min":0.3,"max":2.5,"step":0.05},{"id":"flip","type":"boolean","label":"Mirror the curl (the head still points the same way)","default":false},{"id":"color","type":"color","label":"Ink color","default":"#1666ba"},{"id":"drawSeconds","type":"number","label":"Seconds to draw on (default 0.75 = twice LenoFX speed); the erase takes two thirds of this","default":0.75,"min":0.2,"max":10,"step":0.05,"unit":"s"},{"id":"hold","type":"number","label":"Seconds the arrow stays fully drawn","default":2,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Erase at the end (tail to tip, like LenoFX)","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Hand Drawn Arrows</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <canvas id="ink" width="1920" height="1080"></canvas>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Hand Drawn Arrows (LenoFX "Hand Drawn Arrows 1-7", rebuilt) =================
+      // One thin tapered pen line per arrow, drawn on along its length, open-ish triangle head drawn last,
+      // erased tail-to-tip on the way out. Shapes, draw rhythm, taper and fades are read from LenoFX's
+      // HD Arrow N.moti files (Motion Line shapes). No LenoFX media is used: the ink is painted here,
+      // dab by dab, the way Motion paints a stroke.
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions when captionSafe is on
+      const EDGE = 24;           // nothing closer than this to a frame edge
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      // ---------- the 7 lines, verbatim from the .moti vertex data ----------
+      // [x, y, inTangentX, inTangentY, outTangentX, outTangentY], Motion units (1 unit = 1 px at 1920x1080,
+      // +y is UP). Arrow 1 is a linear shape; 2-7 are Bezier, tangents are offsets from the vertex (0 = corner).
+      // The head is the same line: shaft end -> base corner -> tip -> other base corner -> back across the
+      // base. The tip is always point n-3, its base corners n-4 and n-2.
+      const SHAPES = {
+        1: [[-300,0.32,0,0,0,0], [233.55,0,0,0,0,0], [236.77,-57.68,0,0,0,0], [297.42,2.85,0,0,0,0], [233.39,52.9,0,0,0,0], [236.8,-45.13,0,0,0,0]],
+        2: [[-300,0.32,0,0,0,0], [-0.53,138.79,-200.91,0,110.3,0], [233.55,0,0,0,0,0], [192.86,-29.78,0,0,0,0], [298.95,-63.33,0,0,0,0], [259.9,24.81,0,0,0,0], [163.18,-45.16,0,0,0,0]],
+        3: [[259.68,138.79,0,0,0,0], [28.79,52.13,73.84,0,-115.04,0], [-0.53,138.79,-122.37,0,110.3,0], [233.55,0,0,0,0,0], [192.86,-29.78,0,0,0,0], [298.95,-63.33,0,0,0,0], [259.9,24.81,0,0,0,0], [163.18,-45.16,0,0,0,0]],
+        4: [[-113.87,-133.1,0,0,0,0], [21.2,17.18,165.01,-33.35,-112.76,22.79], [-0.53,138.79,-122.37,0,110.3,0], [233.55,0,0,0,0,0], [192.86,-29.78,0,0,0,0], [298.95,-63.33,0,0,0,0], [259.9,24.81,0,0,0,0], [163.18,-45.16,0,0,0,0]],
+        5: [[-113.87,-133.1,0,0,0,0], [-0.53,138.79,-241.62,-38.97,167.8,27.07], [197.39,0,0,0,0,0], [149.02,0,0,0,0,0], [205.37,-62.19,0,0,0,0], [237.43,4.3,0,0,0,0], [95.86,21.63,0,0,0,0]],
+        6: [[-179.07,295.38,0,0,0,0], [-8.2,104.64,-241.62,-38.97,167.8,27.07], [197.39,0,0,0,0,0], [149.02,0,0,0,0,0], [205.37,-62.19,0,0,0,0], [237.43,4.3,0,0,0,0], [95.86,21.63,0,0,0,0]],
+        7: [[155.05,328.44,0,0,0,0], [218.19,101.98,42.55,52.1,-29.85,-36.54], [141.94,106.54,-1.3,-35.4,2.19,59.85], [232.47,96.45,-11.61,76.12,6.3,-41.27], [197.39,0,7.32,16.52,-2.71,-6.1], [149.02,0,0,0,0,0], [205.37,-62.19,0,0,0,0], [237.43,4.3,0,0,0,0], [95.86,21.63,0,0,0,0]],
+      };
+
+      // ---------- LenoFX timing (24 fps, 5 s template). Curves kept; durations scale with drawSeconds below ----------
+      // Draw: "Last Point Offset" 0 -> 1 over 0-1.5 s, Bezier keys -> cubic-bezier(0.366, 0, 0.275, 1).
+      // Erase: "First Point Offset" 0 -> 1 over 3.458-4.958 s (same 1.5 s), cubic-bezier(0.468, 0, 0.332, 1).
+      // Line opacity: 0 -> 1 over the first 0.333 s, cubic-bezier(0.689, 0, 0.258, 1); 1 -> 0 over the last
+      // 0.333 s of the erase, cubic-bezier(0.742, 0, 0.311, 1). LenoFX's Pen Speed / Pen Pressure behaviors
+      // are switched off in the .moti, so these offset curves ARE the pen rhythm.
+      function cubicBezier(x1, y1, x2, y2) {
+        const bx = (u) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u;
+        const by = (u) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+        return (p) => {
+          if (p <= 0) return 0; if (p >= 1) return 1;
+          let lo = 0, hi = 1;
+          for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (bx(m) < p) lo = m; else hi = m; }
+          return by((lo + hi) / 2);
+        };
+      }
+      const E_DRAW = cubicBezier(0.366, 0, 0.275, 1);
+      const E_ERASE = cubicBezier(0.468, 0, 0.332, 1);
+      const E_FADEIN = cubicBezier(0.689, 0, 0.258, 1);
+      const E_FADEOUT = cubicBezier(0.742, 0, 0.311, 1);
+      const FADE_FRAC = 0.3333 / 1.5;
+
+      // ---------- LenoFX ink profile along the stroke (fraction 0 = tail, 1 = end of the head) ----------
+      // The .moti paints with a textured brush and picks the brush frame by "Source Start Frame Over Stroke"
+      // (keys below, verbatim). Measuring how wide and how solid the paint is at each frame gives the taper:
+      // thin dry tail, full width through the body, thinning again on the last head leg.
+      const SSF_KEYS = [ // [stroke fraction, brush frame, inTanT, inTanV, outTanT, outTanV]
+        [0, 0, 0, 0, 0.005256, 0.0232],
+        [0.037549, 13.98, -0.00811, -2.9288, 0.130214, 47.6987],
+        [0.650039, 94.63, -0.229453, -4.63788, 0.050664, 1.000839],
+        [0.789802, 92.01, -0.008019, 0.293891, 0.063054, -2.71334],
+        [0.975336, 14.48, -0.075125, 5.99478, 0, 0],
+      ];
+      const SSF_LUT = (() => {
+        const out = [];
+        for (let k = 0; k < SSF_KEYS.length - 1; k++) {
+          const a = SSF_KEYS[k], b = SSF_KEYS[k + 1];
+          const p0 = [a[0], a[1]], p1 = [a[0] + a[4], a[1] + a[5]], p2 = [b[0] + b[2], b[1] + b[3]], p3 = [b[0], b[1]];
+          for (let i = 0; i <= 120; i++) {
+            const t = i / 120, u = 1 - t;
+            out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+                      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+          }
+        }
+        out.sort((m, n) => m[0] - n[0]);
+        return out;
+      })();
+      function table(tab, x) { // piecewise linear lookup, tab = [[x, y], ...] sorted by x
+        if (x <= tab[0][0]) return tab[0][1];
+        for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const a = tab[i - 1], b = tab[i]; return lerp(a[1], b[1], (x - a[0]) / Math.max(1e-9, b[0] - a[0])); }
+        return tab[tab.length - 1][1];
+      }
+      const brushFrame = (f) => table(SSF_LUT, f);
+      // paint width (share of full brush) and solidity at each brush frame, measured from the LenoFX brush
+      const WIDTH_BY_FRAME = [[0, 0.17], [8, 0.25], [16, 0.42], [24, 0.52], [32, 0.62], [44, 0.74], [56, 0.78], [68, 0.82], [80, 0.86], [92, 0.91], [104, 0.98], [123, 0.98]];
+      const SOLID_BY_FRAME = [[0, 0.8], [8, 0.6], [16, 0.38], [30, 0.36], [42, 0.45], [54, 0.62], [66, 0.72], [78, 0.82], [92, 0.88], [123, 0.92]];
+      // "Opacity Over Stroke" gradient, verbatim: fades in over the first 7.9%, out over the last head leg
+      const OPACITY_OVER_STROKE = [[0, 0], [0.0792, 1], [0.8958, 1], [0.9708, 0], [1, 0]];
+      const BRUSH_WIDTH = 22.5;  // full paint width in Motion px at size 1 (matched to LenoFX's rendered line: ~19 px at the top of arrow 2's arc)
+
+      // ---------- knobs ----------
+      const SHAPE = Math.round(num(V.shape, 1, 7, 2));
+      const SIZE = num(V.size, 0.3, 2.5, 1);
+      const FLIP = bool(V.flip, false);
+      const ANGLE = num(V.angle, -360, 360, 40);
+      // Speed (Chris, 10/6): same LenoFX curves, compressed. Draw on twice as fast (0.75 s vs 1.5 s) and erase
+      // three times as fast (0.5 s vs 1.5 s), so the erase is two thirds of the draw time.
+      const DRAW = num(V.drawSeconds, 0.2, 10, 0.75);
+      const ERASE = DRAW * 2 / 3;
+      const HOLD = num(V.hold, 0, 600, 2);
+      const EXIT = bool(V.exit, true);
+      // captionSafe on (default): nothing lands in the bottom 22% (LinkedIn cuts have burned-in captions).
+      // Off: the tip may land anywhere in the frame (YouTube videos carry no burned-in captions).
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP : FH - EDGE;
+      // Tip position. With captionSafe on, a tip asked for inside the caption zone (bottom 22%) is clamped up to just above it,
+      // and a tip at the very edge is pulled in so the head is never cut off.
+      let TX = num(V.tipX, 0, 100, 62) / 100 * FW;
+      let TY = num(V.tipY, 0, 100, 40) / 100 * FH;
+      TX = Math.min(FW - EDGE - 12, Math.max(EDGE + 12, TX));
+      TY = Math.min(BOTTOM - 14, Math.max(EDGE + 12, TY));
+      const RGB = (() => { // any CSS color -> [r, g, b]; falls back to DoBetter bright blue
+        let c = String(V.color == null ? "" : V.color).trim();
+        if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c;
+        const cv = document.createElement("canvas"); cv.width = cv.height = 1;
+        const x = cv.getContext("2d"); x.fillStyle = "#1666ba"; if (c) x.fillStyle = c; x.fillRect(0, 0, 1, 1);
+        const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
+      })();
+
+      // ---------- geometry: sample the line, turn it to the requested heading, land the tip ----------
+      function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+      const P = SHAPES[SHAPE].map((p) => ({ x: p[0], y: -p[1], ix: p[2], iy: -p[3], ox: p[4], oy: -p[5] })); // screen axes (+y down)
+      const n = P.length, tip = P[n - 3], bA = P[n - 4], bB = P[n - 2];
+      // native heading: the way the head points as LenoFX drew it (arrow 1: along its straight shaft)
+      const NATIVE = SHAPE === 1 ? Math.atan2(P[1].y - P[0].y, P[1].x - P[0].x)
+                                 : Math.atan2(tip.y - (bA.y + bB.y) / 2, tip.x - (bA.x + bB.x) / 2);
+      const poly = [[P[0].x, P[0].y]];
+      for (let i = 0; i < n - 1; i++) {
+        const a = P[i], b = P[i + 1];
+        const c1 = [a.x + a.ox, a.y + a.oy], c2 = [b.x + b.ix, b.y + b.iy];
+        const est = Math.hypot(c1[0] - a.x, c1[1] - a.y) + Math.hypot(c2[0] - c1[0], c2[1] - c1[1]) + Math.hypot(b.x - c2[0], b.y - c2[1]);
+        const steps = Math.max(2, Math.ceil(est / 0.5));
+        for (let j = 1; j <= steps; j++) {
+          const t = j / steps, u = 1 - t;
+          poly.push([u * u * u * a.x + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * b.x,
+                     u * u * u * a.y + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * b.y]);
+        }
+      }
+      // tip to origin, head pointing right, optional mirror, then size and the requested heading
+      const rot = ANGLE * Math.PI / 180, cn = Math.cos(-NATIVE), sn = Math.sin(-NATIVE), cr = Math.cos(rot), sr = Math.sin(rot);
+      let rel = poly.map(([x, y]) => {
+        let dx = x - tip.x, dy = y - tip.y;
+        let ux = dx * cn - dy * sn, uy = dx * sn + dy * cn;
+        if (FLIP) uy = -uy;
+        ux *= SIZE; uy *= SIZE;
+        return [ux * cr - uy * sr, ux * sr + uy * cr];
+      });
+      // Keep the whole arrow on screen (and out of the caption zone when captionSafe is on): if the body would
+      // cross a frame edge or dip into the bottom 22%, shrink it about the tip (the tip stays on target). Only if it still can't fit
+      // at 45% does the whole arrow slide in, which moves the tip; pick another angle or flip in that case.
+      const margin = BRUSH_WIDTH * SIZE / 2 + 4;
+      let fitK = 1;
+      for (const [dx, dy] of rel) {
+        if (dx < 0) fitK = Math.min(fitK, (TX - EDGE - margin) / -dx);
+        if (dx > 0) fitK = Math.min(fitK, (FW - EDGE - margin - TX) / dx);
+        if (dy < 0) fitK = Math.min(fitK, (TY - EDGE - margin) / -dy);
+        if (dy > 0) fitK = Math.min(fitK, (BOTTOM - margin - TY) / dy);
+      }
+      fitK = Math.max(0.45, Math.min(1, fitK));
+      rel = rel.map(([x, y]) => [x * fitK, y * fitK]);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const [x, y] of rel) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+      const m2 = margin * fitK;
+      if (TX + minX < EDGE + m2) TX = EDGE + m2 - minX;
+      if (TX + maxX > FW - EDGE - m2) TX = FW - EDGE - m2 - maxX;
+      if (TY + maxY > BOTTOM - m2) TY = BOTTOM - m2 - maxY;
+      if (TY + minY < EDGE + m2) TY = EDGE + m2 - minY;
+      const pts = rel.map(([x, y]) => [x + TX, y + TY]);
+      const cum = [0];
+      for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const L = cum[cum.length - 1];
+
+      // ---------- the brush: a dab sprite per solidity level, tinted to the ink color ----------
+      // Wide across the line, short along it (LenoFX's brush slice is about 0.46 as long as it is wide),
+      // soft edges, and dry streaks that run along the line where the paint is thin.
+      const SW = 24, SH = 56, LEVELS = 12;
+      const lane = (() => { // streak pattern across the brush, fixed per shape so streaks run continuously
+        const r = rng(9001 + SHAPE * 97), knots = []; for (let i = 0; i <= 14; i++) knots.push(r());
+        return (v) => { const x = clamp01(v) * 14, i = Math.min(13, Math.floor(x)), f = x - i, s = f * f * (3 - 2 * f); return lerp(knots[i], knots[i + 1], s); };
+      })();
+      const sprites = [];
+      for (let lv = 0; lv < LEVELS; lv++) {
+        const solid = 0.3 + 0.7 * lv / (LEVELS - 1);
+        const cv = document.createElement("canvas"); cv.width = SW; cv.height = SH;
+        const c = cv.getContext("2d"), img = c.createImageData(SW, SH), r = rng(77 + lv);
+        for (let y = 0; y < SH; y++) {
+          const ny = (y + 0.5) / SH * 2 - 1;
+          const streak = clamp01((solid * 1.18 - lane((ny + 1) / 2)) * 7);
+          for (let x = 0; x < SW; x++) {
+            const nx = (x + 0.5) / SW * 2 - 1;
+            const edge = clamp01((1 - Math.pow(Math.pow(Math.abs(nx), 4) + Math.pow(Math.abs(ny), 4), 0.25)) / 0.16);
+            const a = edge * (0.22 + 0.78 * streak) * (0.86 + 0.14 * r());
+            const o = (y * SW + x) * 4;
+            img.data[o] = RGB[0]; img.data[o + 1] = RGB[1]; img.data[o + 2] = RGB[2]; img.data[o + 3] = Math.round(255 * a);
+          }
+        }
+        c.putImageData(img, 0, 0);
+        sprites.push(cv);
+      }
+
+      // ---------- lay the dabs down once (fixed positions, like Motion's paint particles) ----------
+      const SPACING = 0.9;       // px between dabs
+      const JITTER = 0.2;        // brush angle randomness, radians either way (LenoFX: 0.45 total)
+      const W = BRUSH_WIDTH * SIZE * fitK;
+      const dabs = [];
+      const jr = rng(4242 + SHAPE);
+      let seg = 1;
+      function at(s) { // point and direction at arc length s
+        while (seg < cum.length - 1 && cum[seg] < s) seg++;
+        while (seg > 1 && cum[seg - 1] > s) seg--;
+        const a = pts[seg - 1], b = pts[seg], f = (s - cum[seg - 1]) / Math.max(1e-9, cum[seg] - cum[seg - 1]);
+        return [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
+      }
+      for (let s = 0; s <= L; s += SPACING) {
+        const f = s / L, fr = brushFrame(f);
+        const p = at(s), q0 = at(Math.max(0, s - 1.2)), q1 = at(Math.min(L, s + 1.2));
+        const dir = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]);
+        const w = Math.max(1.4, W * table(WIDTH_BY_FRAME, fr));
+        const along = Math.max(1.2, w * 0.46);
+        const op = table(OPACITY_OVER_STROKE, f);
+        // overlapping dabs build up like real paint; spread the stroke's opacity over the overlap so the
+        // tail and head fades read the way LenoFX's gradient does
+        const overlap = Math.max(1, along / SPACING);
+        const alpha = op >= 1 ? 1 : 1 - Math.pow(1 - op, 1 / overlap);
+        const lv = Math.round(clamp01((table(SOLID_BY_FRAME, fr) - 0.3) / 0.7) * (LEVELS - 1));
+        dabs.push({ s, x: p[0], y: p[1], r: dir + (jr() * 2 - 1) * JITTER, w, along, alpha, lv });
+      }
+
+      // ---------- draw any moment as a pure function of time ----------
+      // The canvas covers the stage (designW x 1080 stage px) and its bitmap is the real canvas size, so at 6K the ink is
+      // painted at full resolution, never stretched or upscaled. K = bitmap px per stage px (1 at 1920 x 1080).
+      const canvas = document.getElementById("ink");
+      canvas.width = Math.round(EB.canvasW); canvas.height = Math.round(EB.canvasH);
+      const K = canvas.height / FH;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      const T_EXIT = DRAW + HOLD;
+      const TOTAL = EXIT ? T_EXIT + ERASE + 0.05 : DRAW + HOLD;
+      function draw(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const sLast = L * E_DRAW(clamp01(t / DRAW));
+        const sFirst = EXIT ? L * E_ERASE(clamp01((t - T_EXIT) / ERASE)) : 0;
+        let la = E_FADEIN(clamp01(t / (DRAW * FADE_FRAC)));
+        if (EXIT) la *= 1 - E_FADEOUT(clamp01((t - (T_EXIT + ERASE * (1 - FADE_FRAC))) / (ERASE * FADE_FRAC)));
+        canvas.style.opacity = String(Math.round(la * 1000) / 1000);
+        if (la <= 0 || sLast <= sFirst) return;
+        for (const d of dabs) {
+          if (d.s < sFirst) continue;
+          if (d.s > sLast) break;
+          const c = Math.cos(d.r), s = Math.sin(d.r);
+          ctx.setTransform(K * c, K * s, -K * s, K * c, K * d.x, K * d.y);
+          ctx.globalAlpha = d.alpha;
+          ctx.drawImage(sprites[d.lv], -d.along / 2, -d.w / 2, d.along, d.w);
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      // one paused timeline; a single clock tween redraws the canvas on every seek
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

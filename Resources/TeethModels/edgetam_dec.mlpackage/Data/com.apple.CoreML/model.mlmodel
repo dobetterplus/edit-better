@@ -1,0 +1,8186 @@
+»
+
+emb*
+Ä@@†Ä
+
+pe*
+Ä@@†Ä
+
+sparse*
+
+Ä†Ä
+
+dense*
+Ä@@†Ä
+
+hr0*
+ ÄÄ†Ä
+
+hr1*
+@ÄÄ†ÄR
+masks*
+ÄÄ†ÄR
+iou
+*
+†ÄR
+tokens*
+
+Ä†ÄR
+objscore
+*
+†Ä¢ﬂ¢:
+,com.github.apple.coremltools.conversion_date
+2026-10-18¢4
+#com.github.apple.coremltools.sourcetorch==2.14.1¢:
++com.github.apple.coremltools.source_dialectTorchScript¢+
+$com.github.apple.coremltools.version9.0≤¯ÙâÛ
+mainˇÚ
+&
+emb
+
+
+Ä
+@
+@
+%
+pe
+
+
+Ä
+@
+@
+#
+sparse
+
+
+
+Ä
+(
+dense
+
+
+Ä
+@
+@
+'
+hr0 
+
+
+ 
+Ä
+Ä
+'
+hr1 
+
+
+@
+Ä
+ÄCoreML7ÇÒ
+CoreML7ımasksioutokensobjscore∆
+const=
+,d_transformer_layers_0_self_attn_q_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_0_self_attn_q_proj_bias*:
+val3
+
+Ä*"
+@model_path/weights/weight.bin@Ÿ
+constF
+.d_transformer_layers_0_self_attn_q_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_0_self_attn_q_proj_weight*B
+val;
+
+Ä
+Ä*#
+@model_path/weights/weight.binÄ	»
+const=
+,d_transformer_layers_0_self_attn_k_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_0_self_attn_k_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿â⁄
+constF
+.d_transformer_layers_0_self_attn_k_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_0_self_attn_k_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄí»
+const=
+,d_transformer_layers_0_self_attn_v_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_0_self_attn_v_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿í ⁄
+constF
+.d_transformer_layers_0_self_attn_v_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_0_self_attn_v_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄõ Ã
+const?
+.d_transformer_layers_0_self_attn_out_proj_bias
+
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_0_self_attn_out_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿õ0ﬁ
+constH
+0d_transformer_layers_0_self_attn_out_proj_weight
+
+Ä
+Ä*F
+name>
+6
+4"2
+0d_transformer_layers_0_self_attn_out_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄ§0≤
+const2
+!d_transformer_layers_0_norm1_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_0_norm1_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿§@∂
+const4
+#d_transformer_layers_0_norm1_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_0_norm1_weight*<
+val5
+
+Ä*$
+@model_path/weights/weight.binÄ≠@Ë
+constM
+<d_transformer_layers_0_cross_attn_token_to_image_q_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_token_to_image_q_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿µ@˙
+constV
+>d_transformer_layers_0_cross_attn_token_to_image_q_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_token_to_image_q_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄ∫@Ë
+constM
+<d_transformer_layers_0_cross_attn_token_to_image_k_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_token_to_image_k_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿∫H˙
+constV
+>d_transformer_layers_0_cross_attn_token_to_image_k_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_token_to_image_k_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄøHË
+constM
+<d_transformer_layers_0_cross_attn_token_to_image_v_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_token_to_image_v_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿øP˙
+constV
+>d_transformer_layers_0_cross_attn_token_to_image_v_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_token_to_image_v_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄƒPÏ
+constO
+>d_transformer_layers_0_cross_attn_token_to_image_out_proj_bias
+
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_token_to_image_out_proj_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿ƒX˛
+constX
+@d_transformer_layers_0_cross_attn_token_to_image_out_proj_weight
+
+Ä
+Ä*V
+nameN
+F
+D"B
+@d_transformer_layers_0_cross_attn_token_to_image_out_proj_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄÕX≤
+const2
+!d_transformer_layers_0_norm2_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_0_norm2_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿Õ`∂
+const4
+#d_transformer_layers_0_norm2_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_0_norm2_weight*<
+val5
+
+Ä*$
+@model_path/weights/weight.binÄ÷`¿
+const9
+(d_transformer_layers_0_mlp_layers_0_bias
+
+Ä*>
+name6
+.
+,"*
+(d_transformer_layers_0_mlp_layers_0_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿ﬁ`“
+constB
+*d_transformer_layers_0_mlp_layers_0_weight
+
+Ä
+Ä*@
+name8
+0
+.",
+*d_transformer_layers_0_mlp_layers_0_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄüa¡
+const9
+(d_transformer_layers_0_mlp_layers_1_bias
+
+Ä*>
+name6
+.
+,"*
+(d_transformer_layers_0_mlp_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ü·”
+constB
+*d_transformer_layers_0_mlp_layers_1_weight
+
+Ä
+Ä*@
+name8
+0
+.",
+*d_transformer_layers_0_mlp_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ®·≥
+const2
+!d_transformer_layers_0_norm3_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_0_norm3_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿®·∑
+const4
+#d_transformer_layers_0_norm3_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_0_norm3_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄ±·È
+constM
+<d_transformer_layers_0_cross_attn_image_to_token_q_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_image_to_token_q_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿π·˚
+constV
+>d_transformer_layers_0_cross_attn_image_to_token_q_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_image_to_token_q_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄæ·È
+constM
+<d_transformer_layers_0_cross_attn_image_to_token_k_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_image_to_token_k_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿æÈ˚
+constV
+>d_transformer_layers_0_cross_attn_image_to_token_k_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_image_to_token_k_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ√ÈÈ
+constM
+<d_transformer_layers_0_cross_attn_image_to_token_v_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_0_cross_attn_image_to_token_v_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿√Ò˚
+constV
+>d_transformer_layers_0_cross_attn_image_to_token_v_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_image_to_token_v_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ»ÒÌ
+constO
+>d_transformer_layers_0_cross_attn_image_to_token_out_proj_bias
+
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_0_cross_attn_image_to_token_out_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿»˘ˇ
+constX
+@d_transformer_layers_0_cross_attn_image_to_token_out_proj_weight
+
+Ä
+Ä*V
+nameN
+F
+D"B
+@d_transformer_layers_0_cross_attn_image_to_token_out_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ—˘≥
+const2
+!d_transformer_layers_0_norm4_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_0_norm4_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿—Å∑
+const4
+#d_transformer_layers_0_norm4_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_0_norm4_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄ⁄Å…
+const=
+,d_transformer_layers_1_self_attn_q_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_1_self_attn_q_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿‚Å€
+constF
+.d_transformer_layers_1_self_attn_q_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_1_self_attn_q_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÎÅ…
+const=
+,d_transformer_layers_1_self_attn_k_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_1_self_attn_k_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿Îë€
+constF
+.d_transformer_layers_1_self_attn_k_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_1_self_attn_k_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÙë…
+const=
+,d_transformer_layers_1_self_attn_v_proj_bias
+
+Ä*B
+name:
+2
+0".
+,d_transformer_layers_1_self_attn_v_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿Ù°€
+constF
+.d_transformer_layers_1_self_attn_v_proj_weight
+
+Ä
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_1_self_attn_v_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ˝°Õ
+const?
+.d_transformer_layers_1_self_attn_out_proj_bias
+
+Ä*D
+name<
+4
+2"0
+.d_transformer_layers_1_self_attn_out_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿˝±ﬂ
+constH
+0d_transformer_layers_1_self_attn_out_proj_weight
+
+Ä
+Ä*F
+name>
+6
+4"2
+0d_transformer_layers_1_self_attn_out_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÜ≤≥
+const2
+!d_transformer_layers_1_norm1_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_1_norm1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿Ü¬∑
+const4
+#d_transformer_layers_1_norm1_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_1_norm1_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄè¬È
+constM
+<d_transformer_layers_1_cross_attn_token_to_image_q_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_token_to_image_q_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ó¬˚
+constV
+>d_transformer_layers_1_cross_attn_token_to_image_q_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_token_to_image_q_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄú¬È
+constM
+<d_transformer_layers_1_cross_attn_token_to_image_k_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_token_to_image_k_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ú ˚
+constV
+>d_transformer_layers_1_cross_attn_token_to_image_k_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_token_to_image_k_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ° È
+constM
+<d_transformer_layers_1_cross_attn_token_to_image_v_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_token_to_image_v_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿°“˚
+constV
+>d_transformer_layers_1_cross_attn_token_to_image_v_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_token_to_image_v_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ¶“Ì
+constO
+>d_transformer_layers_1_cross_attn_token_to_image_out_proj_bias
+
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_token_to_image_out_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿¶⁄ˇ
+constX
+@d_transformer_layers_1_cross_attn_token_to_image_out_proj_weight
+
+Ä
+Ä*V
+nameN
+F
+D"B
+@d_transformer_layers_1_cross_attn_token_to_image_out_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄØ⁄≥
+const2
+!d_transformer_layers_1_norm2_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_1_norm2_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿Ø‚∑
+const4
+#d_transformer_layers_1_norm2_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_1_norm2_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄ∏‚¡
+const9
+(d_transformer_layers_1_mlp_layers_0_bias
+
+Ä*>
+name6
+.
+,"*
+(d_transformer_layers_1_mlp_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿¿‚”
+constB
+*d_transformer_layers_1_mlp_layers_0_weight
+
+Ä
+Ä*@
+name8
+0
+.",
+*d_transformer_layers_1_mlp_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÅ„¡
+const9
+(d_transformer_layers_1_mlp_layers_1_bias
+
+Ä*>
+name6
+.
+,"*
+(d_transformer_layers_1_mlp_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿Å„”
+constB
+*d_transformer_layers_1_mlp_layers_1_weight
+
+Ä
+Ä*@
+name8
+0
+.",
+*d_transformer_layers_1_mlp_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄä„≥
+const2
+!d_transformer_layers_1_norm3_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_1_norm3_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ä„∑
+const4
+#d_transformer_layers_1_norm3_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_1_norm3_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄì„È
+constM
+<d_transformer_layers_1_cross_attn_image_to_token_q_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_image_to_token_q_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿õ„˚
+constV
+>d_transformer_layers_1_cross_attn_image_to_token_q_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_image_to_token_q_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ†„È
+constM
+<d_transformer_layers_1_cross_attn_image_to_token_k_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_image_to_token_k_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿†Î˚
+constV
+>d_transformer_layers_1_cross_attn_image_to_token_k_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_image_to_token_k_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ•ÎÈ
+constM
+<d_transformer_layers_1_cross_attn_image_to_token_v_proj_bias
+
+Ä*R
+nameJ
+B
+@">
+<d_transformer_layers_1_cross_attn_image_to_token_v_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿•Û˚
+constV
+>d_transformer_layers_1_cross_attn_image_to_token_v_proj_weight
+
+Ä
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_image_to_token_v_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ™ÛÌ
+constO
+>d_transformer_layers_1_cross_attn_image_to_token_out_proj_bias
+
+Ä*T
+nameL
+D
+B"@
+>d_transformer_layers_1_cross_attn_image_to_token_out_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿™˚ˇ
+constX
+@d_transformer_layers_1_cross_attn_image_to_token_out_proj_weight
+
+Ä
+Ä*V
+nameN
+F
+D"B
+@d_transformer_layers_1_cross_attn_image_to_token_out_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ≥˚≥
+const2
+!d_transformer_layers_1_norm4_bias
+
+Ä*7
+name/
+'
+%"#
+!d_transformer_layers_1_norm4_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿≥É∑
+const4
+#d_transformer_layers_1_norm4_weight
+
+Ä*9
+name1
+)
+'"%
+#d_transformer_layers_1_norm4_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄºÉ◊
+constD
+3d_transformer_final_attn_token_to_image_q_proj_bias
+
+Ä*I
+nameA
+9
+7"5
+3d_transformer_final_attn_token_to_image_q_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ƒÉÈ
+constM
+5d_transformer_final_attn_token_to_image_q_proj_weight
+
+Ä
+Ä*K
+nameC
+;
+9"7
+5d_transformer_final_attn_token_to_image_q_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ…É◊
+constD
+3d_transformer_final_attn_token_to_image_k_proj_bias
+
+Ä*I
+nameA
+9
+7"5
+3d_transformer_final_attn_token_to_image_k_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿…ãÈ
+constM
+5d_transformer_final_attn_token_to_image_k_proj_weight
+
+Ä
+Ä*K
+nameC
+;
+9"7
+5d_transformer_final_attn_token_to_image_k_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄŒã◊
+constD
+3d_transformer_final_attn_token_to_image_v_proj_bias
+
+Ä*I
+nameA
+9
+7"5
+3d_transformer_final_attn_token_to_image_v_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ŒìÈ
+constM
+5d_transformer_final_attn_token_to_image_v_proj_weight
+
+Ä
+Ä*K
+nameC
+;
+9"7
+5d_transformer_final_attn_token_to_image_v_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ”ì€
+constF
+5d_transformer_final_attn_token_to_image_out_proj_bias
+
+Ä*K
+nameC
+;
+9"7
+5d_transformer_final_attn_token_to_image_out_proj_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿”õÌ
+constO
+7d_transformer_final_attn_token_to_image_out_proj_weight
+
+Ä
+Ä*M
+nameE
+=
+;"9
+7d_transformer_final_attn_token_to_image_out_proj_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ‹õµ
+const3
+"d_transformer_norm_final_attn_bias
+
+Ä*8
+name0
+(
+&"$
+"d_transformer_norm_final_attn_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿‹£π
+const5
+$d_transformer_norm_final_attn_weight
+
+Ä*:
+name2
+*
+("&
+$d_transformer_norm_final_attn_weight*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄÂ£°
+const)
+d_output_upscaling_0_bias
+
+
+@*/
+name'
+
+"
+d_output_upscaling_0_bias*<
+val5
+
+
+@*%
+@model_path/weights/weight.bin¿Ì£À
+const>
+d_output_upscaling_0_weight
+
+Ä
+@
+
+*1
+name)
+!
+"
+d_output_upscaling_0_weight*O
+valH
+
+Ä
+@
+
+*%
+@model_path/weights/weight.binÄ£°
+const)
+d_output_upscaling_3_bias
+
+
+ */
+name'
+
+"
+d_output_upscaling_3_bias*<
+val5
+
+
+ *%
+@model_path/weights/weight.bin¿≥…
+const=
+d_output_upscaling_3_weight
+
+@
+ 
+
+*1
+name)
+!
+"
+d_output_upscaling_3_weight*N
+valG
+
+@
+ 
+
+*%
+@model_path/weights/weight.binÄÚ≥«
+const<
++d_output_hypernetworks_mlps_0_layers_0_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_0_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ÚµŸ
+constE
+-d_output_hypernetworks_mlps_0_layers_0_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_0_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ˚µ«
+const<
++d_output_hypernetworks_mlps_0_layers_1_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_0_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿˚≈Ÿ
+constE
+-d_output_hypernetworks_mlps_0_layers_1_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_0_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÑ∆≈
+const;
++d_output_hypernetworks_mlps_0_layers_2_bias
+
+
+ *A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_0_layers_2_bias*<
+val5
+
+
+ *%
+@model_path/weights/weight.bin¿Ñ÷◊
+constD
+-d_output_hypernetworks_mlps_0_layers_2_weight
+
+ 
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_0_layers_2_weight*C
+val<
+
+ 
+Ä*%
+@model_path/weights/weight.binÄÜ÷«
+const<
++d_output_hypernetworks_mlps_1_layers_0_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_1_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ÜÿŸ
+constE
+-d_output_hypernetworks_mlps_1_layers_0_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_1_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄèÿ«
+const<
++d_output_hypernetworks_mlps_1_layers_1_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_1_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿èËŸ
+constE
+-d_output_hypernetworks_mlps_1_layers_1_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_1_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄòË≈
+const;
++d_output_hypernetworks_mlps_1_layers_2_bias
+
+
+ *A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_1_layers_2_bias*<
+val5
+
+
+ *%
+@model_path/weights/weight.bin¿ò¯◊
+constD
+-d_output_hypernetworks_mlps_1_layers_2_weight
+
+ 
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_1_layers_2_weight*C
+val<
+
+ 
+Ä*%
+@model_path/weights/weight.binÄö¯«
+const<
++d_output_hypernetworks_mlps_2_layers_0_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_2_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ö˙Ÿ
+constE
+-d_output_hypernetworks_mlps_2_layers_0_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_2_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ£˙«
+const<
++d_output_hypernetworks_mlps_2_layers_1_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_2_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿£äŸ
+constE
+-d_output_hypernetworks_mlps_2_layers_1_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_2_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ¨ä≈
+const;
++d_output_hypernetworks_mlps_2_layers_2_bias
+
+
+ *A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_2_layers_2_bias*<
+val5
+
+
+ *%
+@model_path/weights/weight.bin¿¨ö◊
+constD
+-d_output_hypernetworks_mlps_2_layers_2_weight
+
+ 
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_2_layers_2_weight*C
+val<
+
+ 
+Ä*%
+@model_path/weights/weight.binÄÆö«
+const<
++d_output_hypernetworks_mlps_3_layers_0_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_3_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ÆúŸ
+constE
+-d_output_hypernetworks_mlps_3_layers_0_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_3_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ∑ú«
+const<
++d_output_hypernetworks_mlps_3_layers_1_bias
+
+Ä*A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_3_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿∑¨Ÿ
+constE
+-d_output_hypernetworks_mlps_3_layers_1_weight
+
+Ä
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_3_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ¿¨≈
+const;
++d_output_hypernetworks_mlps_3_layers_2_bias
+
+
+ *A
+name9
+1
+/"-
++d_output_hypernetworks_mlps_3_layers_2_bias*<
+val5
+
+
+ *%
+@model_path/weights/weight.bin¿¿º◊
+constD
+-d_output_hypernetworks_mlps_3_layers_2_weight
+
+ 
+Ä*C
+name;
+3
+1"/
+-d_output_hypernetworks_mlps_3_layers_2_weight*C
+val<
+
+ 
+Ä*%
+@model_path/weights/weight.binÄ¬º∑
+const4
+#d_iou_prediction_head_layers_0_bias
+
+Ä*9
+name1
+)
+'"%
+#d_iou_prediction_head_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿¬æ…
+const=
+%d_iou_prediction_head_layers_0_weight
+
+Ä
+Ä*;
+name3
++
+)"'
+%d_iou_prediction_head_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄÀæ∑
+const4
+#d_iou_prediction_head_layers_1_bias
+
+Ä*9
+name1
+)
+'"%
+#d_iou_prediction_head_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.bin¿ÀŒ…
+const=
+%d_iou_prediction_head_layers_1_weight
+
+Ä
+Ä*;
+name3
++
+)"'
+%d_iou_prediction_head_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.binÄ‘Œ¶
+const3
+#d_iou_prediction_head_layers_2_bias
+
+
+*9
+name1
+)
+'"%
+#d_iou_prediction_head_layers_2_bias*-
+val&
+
+
+
+
+
+Öª)?æÆ>˜u!?r)¸>«
+const<
+%d_iou_prediction_head_layers_2_weight
+
+
+Ä*;
+name3
++
+)"'
+%d_iou_prediction_head_layers_2_weight*C
+val<
+
+
+Ä*%
+@model_path/weights/weight.bin¿‘ﬁ∑
+const4
+#d_pred_obj_score_head_layers_0_bias
+
+Ä*9
+name1
+)
+'"%
+#d_pred_obj_score_head_layers_0_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄıﬁ…
+const=
+%d_pred_obj_score_head_layers_0_weight
+
+Ä
+Ä*;
+name3
++
+)"'
+%d_pred_obj_score_head_layers_0_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.bin¿˝ﬁ∑
+const4
+#d_pred_obj_score_head_layers_1_bias
+
+Ä*9
+name1
+)
+'"%
+#d_pred_obj_score_head_layers_1_bias*=
+val6
+
+Ä*%
+@model_path/weights/weight.binÄ˛Ó…
+const=
+%d_pred_obj_score_head_layers_1_weight
+
+Ä
+Ä*;
+name3
++
+)"'
+%d_pred_obj_score_head_layers_1_weight*D
+val=
+
+Ä
+Ä*%
+@model_path/weights/weight.bin¿ÜÔö
+const3
+#d_pred_obj_score_head_layers_2_bias
+
+
+*9
+name1
+)
+'"%
+#d_pred_obj_score_head_layers_2_bias*!
+val
+
+
+
+
+
+
+=2≤=«
+const<
+%d_pred_obj_score_head_layers_2_weight
+
+
+Ä*;
+name3
++
+)"'
+%d_pred_obj_score_head_layers_2_weight*C
+val<
+
+
+Ä*%
+@model_path/weights/weight.binÄáˇî
+const#
+var_47
+
+
+
+Ä*
+name
+
+	"
+op_47*I
+valB
+
+
+
+Ä*%
+@model_path/weights/weight.bin¿èˇL
+const
+var_58
+*
+name
+
+	"
+op_58*
+val
+
+
+g
+const
+tokens_interleave_0
+*)
+name!
+
+"
+tokens_interleave_0*
+val
+
+
+ ®
+concat
+values
+
+var_47
+
+sparse%
+
+interleave
+
+tokens_interleave_0
+axis
+
+
+var_58%
+tokens_1
+
+
+
+Ä*
+name
+
+
+"
+tokensf
+add
+y	
+
+dense
+x
+
+emb&
+src
+
+
+Ä
+@
+@*
+name
+	
+"
+srcO
+const
+var_91
+*
+name
+
+	"
+op_91*
+val
+
+
+
+
+¨≈'7e
+const
+concat_1
+
+
+*
+name
+
+"
+
+concat_1*"
+val
+
+
+
+	
+ÄÄ s
+reshape
+shape
+
+
+concat_1
+x
+
+src%
+var_103
+
+
+Ä
+Ä *
+name
+
+
+"
+op_103`
+const
+var_104
+
+
+*
+name
+
+
+"
+op_104* 
+val
+
+
+	
+
+ e
+const
+concat_2
+
+
+*
+name
+
+"
+
+concat_2*"
+val
+
+
+
+	
+ÄÄ r
+reshape
+shape
+
+
+concat_2
+x
+
+pe%
+var_106
+
+
+Ä
+Ä *
+name
+
+
+"
+op_106`
+const
+var_107
+
+
+*
+name
+
+
+"
+op_107* 
+val
+
+
+	
+
+ ’
+linear8
+bias0
+.
+,d_transformer_layers_0_self_attn_q_proj_bias
+x
+
+
+tokens_1<
+weight2
+0
+.d_transformer_layers_0_self_attn_q_proj_weight 
+x_1
+
+
+
+Ä*
+name
+
+"
+
+linear_0’
+linear8
+bias0
+.
+,d_transformer_layers_0_self_attn_k_proj_bias
+x
+
+
+tokens_1<
+weight2
+0
+.d_transformer_layers_0_self_attn_k_proj_weight 
+x_5
+
+
+
+Ä*
+name
+
+"
+
+linear_1’
+linear8
+bias0
+.
+,d_transformer_layers_0_self_attn_v_proj_bias
+x
+
+
+tokens_1<
+weight2
+0
+.d_transformer_layers_0_self_attn_v_proj_weight 
+x_9
+
+
+
+Ä*
+name
+
+"
+
+linear_2a
+const
+var_136
+
+
+*
+name
+
+
+"
+op_136*!
+val
+
+
+
+
+
+ o
+reshape
+shape
+	
+var_136
+x
+
+x_1%
+x_3
+
+
+
+
+ *
+name
+	
+"
+x_3a
+const
+var_145
+
+
+*
+name
+
+
+"
+op_145*!
+val
+
+
+
+
+
+ o
+reshape
+shape
+	
+var_145
+x
+
+x_5%
+x_7
+
+
+
+
+ *
+name
+	
+"
+x_7a
+const
+var_154
+
+
+*
+name
+
+
+"
+op_154*!
+val
+
+
+
+
+
+ q
+reshape
+shape
+	
+var_154
+x
+
+x_9&
+x_11
+
+
+
+
+ *
+name
+
+
+"
+x_11h
+const
+
+v_1_perm_0
+
+
+* 
+name
+
+"
+
+v_1_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_0_y_0
+*
+name
+
+"
+	mul_0_y_0*
+val
+
+
+
+
+Û5>m
+mul
+y
+
+	mul_0_y_0
+x
+
+x_3'
+mul_0
+
+
+
+
+ *
+name
+
+	"
+mul_0m
+const
+matmul_0_transpose_y_0
+*,
+name$
+
+"
+matmul_0_transpose_y_0*
+val
+
+
+m
+const
+matmul_0_transpose_x_0
+*,
+name$
+
+"
+matmul_0_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_28_perm_0
+
+
+*)
+name!
+
+"
+transpose_28_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_29_perm_0
+
+
+*)
+name!
+
+"
+transpose_29_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇé
+	transpose
+x
+
+x_7
+perm
+
+transpose_29_perm_0.
+transpose_29
+
+
+
+
+ *"
+name
+
+"
+transpose_68ê
+	transpose
+x	
+
+mul_0
+perm
+
+transpose_28_perm_0.
+transpose_28
+
+
+
+
+ *"
+name
+
+"
+transpose_69ÿ
+matmul
+y
+
+transpose_29
+x
+
+transpose_28)
+transpose_x
+
+matmul_0_transpose_x_0)
+transpose_y
+
+matmul_0_transpose_y_0*
+matmul_0
+
+
+
+
+*
+name
+
+"
+
+matmul_0j
+const
+softmax_0_axis_0
+*&
+name
+
+"
+softmax_0_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇà
+softmax
+x
+
+
+matmul_0
+axis
+
+softmax_0_axis_0+
+	softmax_0
+
+
+
+
+*
+name
+
+"
+	softmax_0e
+const
+x_13_transpose_x_0
+*(
+name 
+
+"
+x_13_transpose_x_0*
+val
+
+
+ e
+const
+x_13_transpose_y_0
+*(
+name 
+
+"
+x_13_transpose_y_0*
+val
+
+
+ }
+	transpose
+x
+
+x_11
+perm
+
+
+v_1_perm_0%
+v_1
+
+
+
+
+ *"
+name
+
+"
+transpose_70º
+matmul
+y
+
+v_1
+x
+
+	softmax_0%
+transpose_x
+
+x_13_transpose_x_0%
+transpose_y
+
+x_13_transpose_y_0&
+x_13
+
+
+
+
+ *
+name
+
+
+"
+x_13j
+const
+x_15_perm_0
+
+
+*!
+name
+
+"
+x_15_perm_0*!
+val
+
+
+
+
+
+ a
+const
+var_167
+
+
+*
+name
+
+
+"
+op_167*!
+val
+
+
+
+
+
+Ä
+	transpose
+x
+
+x_13
+perm
+
+x_15_perm_0&
+x_15
+
+
+
+
+ *"
+name
+
+"
+transpose_67s
+reshape
+shape
+	
+var_167
+x
+
+x_15$
+input_1
+
+
+
+Ä*
+name
+
+"	
+input_1‹
+linear:
+bias2
+0
+.d_transformer_layers_0_self_attn_out_proj_bias
+x
+	
+input_1>
+weight4
+2
+0d_transformer_layers_0_self_attn_out_proj_weight$
+input_3
+
+
+
+Ä*
+name
+
+"
+
+linear_3z
+const 
+queries_1_axes_0
+
+
+*&
+name
+
+"
+queries_1_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ˝
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_0_norm1_weight
+epsilon
+
+
+var_91
+x
+	
+input_3-
+beta%
+#
+!d_transformer_layers_0_norm1_bias
+axes
+
+queries_1_axes_0&
+	queries_1
+
+
+
+Ä*
+name
+
+"
+	queries_1q
+add
+y
+
+
+tokens_1
+x
+
+	queries_1$
+input_5
+
+
+
+Ä*
+name
+
+"	
+input_5|
+	transpose
+x
+	
+var_106
+perm
+	
+var_107$
+key_pe
+
+
+Ä 
+Ä*"
+name
+
+"
+transpose_71|
+	transpose
+x
+	
+var_103
+perm
+	
+var_104$
+keys_1
+
+
+Ä 
+Ä*"
+name
+
+"
+transpose_72m
+add
+y
+
+
+key_pe
+x
+
+
+keys_1%
+input_7
+
+
+Ä 
+Ä*
+name
+
+"	
+input_7ı
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_token_to_image_q_proj_bias
+x
+	
+input_5L
+weightB
+@
+>d_transformer_layers_0_cross_attn_token_to_image_q_proj_weight!
+x_17
+
+
+
+Ä*
+name
+
+"
+
+linear_4ˆ
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_token_to_image_k_proj_bias
+x
+	
+input_7L
+weightB
+@
+>d_transformer_layers_0_cross_attn_token_to_image_k_proj_weight"
+x_21
+
+
+Ä 
+Ä*
+name
+
+"
+
+linear_5ı
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_token_to_image_v_proj_bias
+x
+
+
+keys_1L
+weightB
+@
+>d_transformer_layers_0_cross_attn_token_to_image_v_proj_weight"
+x_25
+
+
+Ä 
+Ä*
+name
+
+"
+
+linear_6a
+const
+var_197
+
+
+*
+name
+
+
+"
+op_197*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_197
+x
+
+x_17&
+x_19
+
+
+
+
+*
+name
+
+
+"
+x_19b
+const
+var_206
+
+
+*
+name
+
+
+"
+op_206*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_206
+x
+
+x_21'
+x_23
+
+
+Ä 
+
+*
+name
+
+
+"
+x_23b
+const
+var_215
+
+
+*
+name
+
+
+"
+op_215*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_215
+x
+
+x_25'
+x_27
+
+
+Ä 
+
+*
+name
+
+
+"
+x_27h
+const
+
+v_3_perm_0
+
+
+* 
+name
+
+"
+
+v_3_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_1_y_0
+*
+name
+
+"
+	mul_1_y_0*
+val
+
+
+
+
+  Ä>n
+mul
+y
+
+	mul_1_y_0
+x
+
+x_19'
+mul_1
+
+
+
+
+*
+name
+
+	"
+mul_1m
+const
+matmul_1_transpose_y_0
+*,
+name$
+
+"
+matmul_1_transpose_y_0*
+val
+
+
+m
+const
+matmul_1_transpose_x_0
+*,
+name$
+
+"
+matmul_1_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_30_perm_0
+
+
+*)
+name!
+
+"
+transpose_30_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_31_perm_0
+
+
+*)
+name!
+
+"
+transpose_31_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇê
+	transpose
+x
+
+x_23
+perm
+
+transpose_31_perm_0/
+transpose_31
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_64ê
+	transpose
+x	
+
+mul_1
+perm
+
+transpose_30_perm_0.
+transpose_30
+
+
+
+
+*"
+name
+
+"
+transpose_65Ÿ
+matmul
+y
+
+transpose_31
+x
+
+transpose_30)
+transpose_x
+
+matmul_1_transpose_x_0)
+transpose_y
+
+matmul_1_transpose_y_0+
+matmul_1
+
+
+
+
+Ä *
+name
+
+"
+
+matmul_1j
+const
+softmax_1_axis_0
+*&
+name
+
+"
+softmax_1_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇâ
+softmax
+x
+
+
+matmul_1
+axis
+
+softmax_1_axis_0,
+	softmax_1
+
+
+
+
+Ä *
+name
+
+"
+	softmax_1e
+const
+x_29_transpose_x_0
+*(
+name 
+
+"
+x_29_transpose_x_0*
+val
+
+
+ e
+const
+x_29_transpose_y_0
+*(
+name 
+
+"
+x_29_transpose_y_0*
+val
+
+
+ ~
+	transpose
+x
+
+x_27
+perm
+
+
+v_3_perm_0&
+v_3
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_66º
+matmul
+y
+
+v_3
+x
+
+	softmax_1%
+transpose_x
+
+x_29_transpose_x_0%
+transpose_y
+
+x_29_transpose_y_0&
+x_29
+
+
+
+
+*
+name
+
+
+"
+x_29j
+const
+x_31_perm_0
+
+
+*!
+name
+
+"
+x_31_perm_0*!
+val
+
+
+
+
+
+ a
+const
+var_228
+
+
+*
+name
+
+
+"
+op_228*!
+val
+
+
+
+
+
+Ä
+	transpose
+x
+
+x_29
+perm
+
+x_31_perm_0&
+x_31
+
+
+
+
+*"
+name
+
+"
+transpose_63s
+reshape
+shape
+	
+var_228
+x
+
+x_31$
+input_9
+
+
+
+Ä*
+name
+
+"	
+input_9ˇ
+linearJ
+biasB
+@
+>d_transformer_layers_0_cross_attn_token_to_image_out_proj_bias
+x
+	
+input_9N
+weightD
+B
+@d_transformer_layers_0_cross_attn_token_to_image_out_proj_weight'
+
+attn_out_1
+
+
+
+Ä*
+name
+
+"
+
+linear_7u
+add
+y
+
+
+attn_out_1
+x
+
+	queries_1%
+input_11
+
+
+
+Ä*
+name
+
+"
+
+input_11x
+const
+input_13_axes_0
+
+
+*%
+name
+
+"
+input_13_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ˚
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_0_norm2_weight
+epsilon
+
+
+var_91
+x
+
+
+input_11-
+beta%
+#
+!d_transformer_layers_0_norm2_bias
+axes
+
+input_13_axes_0%
+input_13
+
+
+
+Ä*
+name
+
+"
+
+input_13“
+linear4
+bias,
+*
+(d_transformer_layers_0_mlp_layers_0_bias
+x
+
+
+input_138
+weight.
+,
+*d_transformer_layers_0_mlp_layers_0_weight%
+input_15
+
+
+
+Ä*
+name
+
+"
+
+linear_8`
+relu
+x
+
+
+input_15%
+input_17
+
+
+
+Ä*
+name
+
+"
+
+input_17”
+linear4
+bias,
+*
+(d_transformer_layers_0_mlp_layers_1_bias
+x
+
+
+input_178
+weight.
+,
+*d_transformer_layers_0_mlp_layers_1_weight&
+	mlp_out_1
+
+
+
+Ä*
+name
+
+"
+
+linear_9s
+add
+y
+
+	mlp_out_1
+x
+
+
+input_13%
+input_19
+
+
+
+Ä*
+name
+
+"
+
+input_19z
+const 
+queries_3_axes_0
+
+
+*&
+name
+
+"
+queries_3_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ˛
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_0_norm3_weight
+epsilon
+
+
+var_91
+x
+
+
+input_19-
+beta%
+#
+!d_transformer_layers_0_norm3_bias
+axes
+
+queries_3_axes_0&
+	queries_3
+
+
+
+Ä*
+name
+
+"
+	queries_3s
+add
+y
+
+
+tokens_1
+x
+
+	queries_3%
+input_23
+
+
+
+Ä*
+name
+
+"
+
+input_23˜
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_image_to_token_q_proj_bias
+x
+	
+input_7L
+weightB
+@
+>d_transformer_layers_0_cross_attn_image_to_token_q_proj_weight"
+x_33
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_10˜
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_image_to_token_k_proj_bias
+x
+
+
+input_23L
+weightB
+@
+>d_transformer_layers_0_cross_attn_image_to_token_k_proj_weight!
+x_37
+
+
+
+Ä*
+name
+
+"
+	linear_11¯
+linearH
+bias@
+>
+<d_transformer_layers_0_cross_attn_image_to_token_v_proj_bias
+x
+
+	queries_3L
+weightB
+@
+>d_transformer_layers_0_cross_attn_image_to_token_v_proj_weight!
+x_41
+
+
+
+Ä*
+name
+
+"
+	linear_12b
+const
+var_275
+
+
+*
+name
+
+
+"
+op_275*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_275
+x
+
+x_33'
+x_35
+
+
+Ä 
+
+*
+name
+
+
+"
+x_35a
+const
+var_284
+
+
+*
+name
+
+
+"
+op_284*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_284
+x
+
+x_37&
+x_39
+
+
+
+
+*
+name
+
+
+"
+x_39a
+const
+var_293
+
+
+*
+name
+
+
+"
+op_293*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_293
+x
+
+x_41&
+x_43
+
+
+
+
+*
+name
+
+
+"
+x_43h
+const
+
+v_5_perm_0
+
+
+* 
+name
+
+"
+
+v_5_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_2_y_0
+*
+name
+
+"
+	mul_2_y_0*
+val
+
+
+
+
+  Ä>o
+mul
+y
+
+	mul_2_y_0
+x
+
+x_35(
+mul_2
+
+
+Ä 
+
+*
+name
+
+	"
+mul_2m
+const
+matmul_2_transpose_y_0
+*,
+name$
+
+"
+matmul_2_transpose_y_0*
+val
+
+
+m
+const
+matmul_2_transpose_x_0
+*,
+name$
+
+"
+matmul_2_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_32_perm_0
+
+
+*)
+name!
+
+"
+transpose_32_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_33_perm_0
+
+
+*)
+name!
+
+"
+transpose_33_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇè
+	transpose
+x
+
+x_39
+perm
+
+transpose_33_perm_0.
+transpose_33
+
+
+
+
+*"
+name
+
+"
+transpose_60ë
+	transpose
+x	
+
+mul_2
+perm
+
+transpose_32_perm_0/
+transpose_32
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_61Ÿ
+matmul
+y
+
+transpose_33
+x
+
+transpose_32)
+transpose_x
+
+matmul_2_transpose_x_0)
+transpose_y
+
+matmul_2_transpose_y_0+
+matmul_2
+
+
+
+Ä 
+*
+name
+
+"
+
+matmul_2j
+const
+softmax_2_axis_0
+*&
+name
+
+"
+softmax_2_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇâ
+softmax
+x
+
+
+matmul_2
+axis
+
+softmax_2_axis_0,
+	softmax_2
+
+
+
+Ä 
+*
+name
+
+"
+	softmax_2e
+const
+x_45_transpose_x_0
+*(
+name 
+
+"
+x_45_transpose_x_0*
+val
+
+
+ e
+const
+x_45_transpose_y_0
+*(
+name 
+
+"
+x_45_transpose_y_0*
+val
+
+
+ }
+	transpose
+x
+
+x_43
+perm
+
+
+v_5_perm_0%
+v_5
+
+
+
+
+*"
+name
+
+"
+transpose_62Ω
+matmul
+y
+
+v_5
+x
+
+	softmax_2%
+transpose_x
+
+x_45_transpose_x_0%
+transpose_y
+
+x_45_transpose_y_0'
+x_45
+
+
+
+Ä 
+*
+name
+
+
+"
+x_45j
+const
+x_47_perm_0
+
+
+*!
+name
+
+"
+x_47_perm_0*!
+val
+
+
+
+
+
+ b
+const
+var_306
+
+
+*
+name
+
+
+"
+op_306*"
+val
+
+
+
+	
+Ä ÄÄ
+	transpose
+x
+
+x_45
+perm
+
+x_47_perm_0'
+x_47
+
+
+Ä 
+
+*"
+name
+
+"
+transpose_59v
+reshape
+shape
+	
+var_306
+x
+
+x_47&
+input_25
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_25Ç
+linearJ
+biasB
+@
+>d_transformer_layers_0_cross_attn_image_to_token_out_proj_bias
+x
+
+
+input_25N
+weightD
+B
+@d_transformer_layers_0_cross_attn_image_to_token_out_proj_weight(
+
+attn_out_3
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_13s
+add
+y
+
+
+attn_out_3
+x
+
+
+keys_1&
+input_27
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_27t
+const
+keys_3_axes_0
+
+
+*#
+name
+
+"
+keys_3_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇˆ
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_0_norm4_weight
+epsilon
+
+
+var_91
+x
+
+
+input_27-
+beta%
+#
+!d_transformer_layers_0_norm4_bias
+axes
+
+keys_3_axes_0$
+keys_3
+
+
+Ä 
+Ä*
+name
+
+
+"
+keys_3◊
+linear8
+bias0
+.
+,d_transformer_layers_1_self_attn_q_proj_bias
+x
+
+
+input_23<
+weight2
+0
+.d_transformer_layers_1_self_attn_q_proj_weight!
+x_49
+
+
+
+Ä*
+name
+
+"
+	linear_14◊
+linear8
+bias0
+.
+,d_transformer_layers_1_self_attn_k_proj_bias
+x
+
+
+input_23<
+weight2
+0
+.d_transformer_layers_1_self_attn_k_proj_weight!
+x_53
+
+
+
+Ä*
+name
+
+"
+	linear_15ÿ
+linear8
+bias0
+.
+,d_transformer_layers_1_self_attn_v_proj_bias
+x
+
+	queries_3<
+weight2
+0
+.d_transformer_layers_1_self_attn_v_proj_weight!
+x_57
+
+
+
+Ä*
+name
+
+"
+	linear_16a
+const
+var_347
+
+
+*
+name
+
+
+"
+op_347*!
+val
+
+
+
+
+
+ r
+reshape
+shape
+	
+var_347
+x
+
+x_49&
+x_51
+
+
+
+
+ *
+name
+
+
+"
+x_51a
+const
+var_356
+
+
+*
+name
+
+
+"
+op_356*!
+val
+
+
+
+
+
+ r
+reshape
+shape
+	
+var_356
+x
+
+x_53&
+x_55
+
+
+
+
+ *
+name
+
+
+"
+x_55a
+const
+var_365
+
+
+*
+name
+
+
+"
+op_365*!
+val
+
+
+
+
+
+ r
+reshape
+shape
+	
+var_365
+x
+
+x_57&
+x_59
+
+
+
+
+ *
+name
+
+
+"
+x_59h
+const
+
+v_7_perm_0
+
+
+* 
+name
+
+"
+
+v_7_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_3_y_0
+*
+name
+
+"
+	mul_3_y_0*
+val
+
+
+
+
+Û5>n
+mul
+y
+
+	mul_3_y_0
+x
+
+x_51'
+mul_3
+
+
+
+
+ *
+name
+
+	"
+mul_3m
+const
+matmul_3_transpose_y_0
+*,
+name$
+
+"
+matmul_3_transpose_y_0*
+val
+
+
+m
+const
+matmul_3_transpose_x_0
+*,
+name$
+
+"
+matmul_3_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_34_perm_0
+
+
+*)
+name!
+
+"
+transpose_34_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_35_perm_0
+
+
+*)
+name!
+
+"
+transpose_35_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇè
+	transpose
+x
+
+x_55
+perm
+
+transpose_35_perm_0.
+transpose_35
+
+
+
+
+ *"
+name
+
+"
+transpose_56ê
+	transpose
+x	
+
+mul_3
+perm
+
+transpose_34_perm_0.
+transpose_34
+
+
+
+
+ *"
+name
+
+"
+transpose_57ÿ
+matmul
+y
+
+transpose_35
+x
+
+transpose_34)
+transpose_x
+
+matmul_3_transpose_x_0)
+transpose_y
+
+matmul_3_transpose_y_0*
+matmul_3
+
+
+
+
+*
+name
+
+"
+
+matmul_3j
+const
+softmax_3_axis_0
+*&
+name
+
+"
+softmax_3_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇà
+softmax
+x
+
+
+matmul_3
+axis
+
+softmax_3_axis_0+
+	softmax_3
+
+
+
+
+*
+name
+
+"
+	softmax_3e
+const
+x_61_transpose_x_0
+*(
+name 
+
+"
+x_61_transpose_x_0*
+val
+
+
+ e
+const
+x_61_transpose_y_0
+*(
+name 
+
+"
+x_61_transpose_y_0*
+val
+
+
+ }
+	transpose
+x
+
+x_59
+perm
+
+
+v_7_perm_0%
+v_7
+
+
+
+
+ *"
+name
+
+"
+transpose_58º
+matmul
+y
+
+v_7
+x
+
+	softmax_3%
+transpose_x
+
+x_61_transpose_x_0%
+transpose_y
+
+x_61_transpose_y_0&
+x_61
+
+
+
+
+ *
+name
+
+
+"
+x_61j
+const
+x_63_perm_0
+
+
+*!
+name
+
+"
+x_63_perm_0*!
+val
+
+
+
+
+
+ a
+const
+var_378
+
+
+*
+name
+
+
+"
+op_378*!
+val
+
+
+
+
+
+Ä
+	transpose
+x
+
+x_61
+perm
+
+x_63_perm_0&
+x_63
+
+
+
+
+ *"
+name
+
+"
+transpose_55u
+reshape
+shape
+	
+var_378
+x
+
+x_63%
+input_31
+
+
+
+Ä*
+name
+
+"
+
+input_31·
+linear:
+bias2
+0
+.d_transformer_layers_1_self_attn_out_proj_bias
+x
+
+
+input_31>
+weight4
+2
+0d_transformer_layers_1_self_attn_out_proj_weight'
+
+attn_out_5
+
+
+
+Ä*
+name
+
+"
+	linear_17u
+add
+y
+
+
+attn_out_5
+x
+
+	queries_3%
+input_33
+
+
+
+Ä*
+name
+
+"
+
+input_33z
+const 
+queries_5_axes_0
+
+
+*&
+name
+
+"
+queries_5_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ˛
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_1_norm1_weight
+epsilon
+
+
+var_91
+x
+
+
+input_33-
+beta%
+#
+!d_transformer_layers_1_norm1_bias
+axes
+
+queries_5_axes_0&
+	queries_5
+
+
+
+Ä*
+name
+
+"
+	queries_5s
+add
+y
+
+
+tokens_1
+x
+
+	queries_5%
+input_35
+
+
+
+Ä*
+name
+
+"
+
+input_35o
+add
+y
+
+
+key_pe
+x
+
+
+keys_3&
+input_37
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_37˜
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_token_to_image_q_proj_bias
+x
+
+
+input_35L
+weightB
+@
+>d_transformer_layers_1_cross_attn_token_to_image_q_proj_weight!
+x_65
+
+
+
+Ä*
+name
+
+"
+	linear_18¯
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_token_to_image_k_proj_bias
+x
+
+
+input_37L
+weightB
+@
+>d_transformer_layers_1_cross_attn_token_to_image_k_proj_weight"
+x_69
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_19ˆ
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_token_to_image_v_proj_bias
+x
+
+
+keys_3L
+weightB
+@
+>d_transformer_layers_1_cross_attn_token_to_image_v_proj_weight"
+x_73
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_20a
+const
+var_409
+
+
+*
+name
+
+
+"
+op_409*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_409
+x
+
+x_65&
+x_67
+
+
+
+
+*
+name
+
+
+"
+x_67b
+const
+var_418
+
+
+*
+name
+
+
+"
+op_418*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_418
+x
+
+x_69'
+x_71
+
+
+Ä 
+
+*
+name
+
+
+"
+x_71b
+const
+var_427
+
+
+*
+name
+
+
+"
+op_427*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_427
+x
+
+x_73'
+x_75
+
+
+Ä 
+
+*
+name
+
+
+"
+x_75h
+const
+
+v_9_perm_0
+
+
+* 
+name
+
+"
+
+v_9_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_4_y_0
+*
+name
+
+"
+	mul_4_y_0*
+val
+
+
+
+
+  Ä>n
+mul
+y
+
+	mul_4_y_0
+x
+
+x_67'
+mul_4
+
+
+
+
+*
+name
+
+	"
+mul_4m
+const
+matmul_4_transpose_y_0
+*,
+name$
+
+"
+matmul_4_transpose_y_0*
+val
+
+
+m
+const
+matmul_4_transpose_x_0
+*,
+name$
+
+"
+matmul_4_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_36_perm_0
+
+
+*)
+name!
+
+"
+transpose_36_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_37_perm_0
+
+
+*)
+name!
+
+"
+transpose_37_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇê
+	transpose
+x
+
+x_71
+perm
+
+transpose_37_perm_0/
+transpose_37
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_52ê
+	transpose
+x	
+
+mul_4
+perm
+
+transpose_36_perm_0.
+transpose_36
+
+
+
+
+*"
+name
+
+"
+transpose_53Ÿ
+matmul
+y
+
+transpose_37
+x
+
+transpose_36)
+transpose_x
+
+matmul_4_transpose_x_0)
+transpose_y
+
+matmul_4_transpose_y_0+
+matmul_4
+
+
+
+
+Ä *
+name
+
+"
+
+matmul_4j
+const
+softmax_4_axis_0
+*&
+name
+
+"
+softmax_4_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇâ
+softmax
+x
+
+
+matmul_4
+axis
+
+softmax_4_axis_0,
+	softmax_4
+
+
+
+
+Ä *
+name
+
+"
+	softmax_4e
+const
+x_77_transpose_x_0
+*(
+name 
+
+"
+x_77_transpose_x_0*
+val
+
+
+ e
+const
+x_77_transpose_y_0
+*(
+name 
+
+"
+x_77_transpose_y_0*
+val
+
+
+ ~
+	transpose
+x
+
+x_75
+perm
+
+
+v_9_perm_0&
+v_9
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_54º
+matmul
+y
+
+v_9
+x
+
+	softmax_4%
+transpose_x
+
+x_77_transpose_x_0%
+transpose_y
+
+x_77_transpose_y_0&
+x_77
+
+
+
+
+*
+name
+
+
+"
+x_77j
+const
+x_79_perm_0
+
+
+*!
+name
+
+"
+x_79_perm_0*!
+val
+
+
+
+
+
+ a
+const
+var_440
+
+
+*
+name
+
+
+"
+op_440*!
+val
+
+
+
+
+
+Ä
+	transpose
+x
+
+x_77
+perm
+
+x_79_perm_0&
+x_79
+
+
+
+
+*"
+name
+
+"
+transpose_51u
+reshape
+shape
+	
+var_440
+x
+
+x_79%
+input_39
+
+
+
+Ä*
+name
+
+"
+
+input_39Å
+linearJ
+biasB
+@
+>d_transformer_layers_1_cross_attn_token_to_image_out_proj_bias
+x
+
+
+input_39N
+weightD
+B
+@d_transformer_layers_1_cross_attn_token_to_image_out_proj_weight'
+
+attn_out_7
+
+
+
+Ä*
+name
+
+"
+	linear_21u
+add
+y
+
+
+attn_out_7
+x
+
+	queries_5%
+input_41
+
+
+
+Ä*
+name
+
+"
+
+input_41x
+const
+input_43_axes_0
+
+
+*%
+name
+
+"
+input_43_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ˚
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_1_norm2_weight
+epsilon
+
+
+var_91
+x
+
+
+input_41-
+beta%
+#
+!d_transformer_layers_1_norm2_bias
+axes
+
+input_43_axes_0%
+input_43
+
+
+
+Ä*
+name
+
+"
+
+input_43”
+linear4
+bias,
+*
+(d_transformer_layers_1_mlp_layers_0_bias
+x
+
+
+input_438
+weight.
+,
+*d_transformer_layers_1_mlp_layers_0_weight%
+input_45
+
+
+
+Ä*
+name
+
+"
+	linear_22`
+relu
+x
+
+
+input_45%
+input_47
+
+
+
+Ä*
+name
+
+"
+
+input_47“
+linear4
+bias,
+*
+(d_transformer_layers_1_mlp_layers_1_bias
+x
+
+
+input_478
+weight.
+,
+*d_transformer_layers_1_mlp_layers_1_weight$
+mlp_out
+
+
+
+Ä*
+name
+
+"
+	linear_23q
+add
+y
+	
+mlp_out
+x
+
+
+input_43%
+input_49
+
+
+
+Ä*
+name
+
+"
+
+input_49v
+const
+queries_axes_0
+
+
+*$
+name
+
+"
+queries_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ¯
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_1_norm3_weight
+epsilon
+
+
+var_91
+x
+
+
+input_49-
+beta%
+#
+!d_transformer_layers_1_norm3_bias
+axes
+
+queries_axes_0$
+queries
+
+
+
+Ä*
+name
+
+"	
+queriesq
+add
+y
+
+
+tokens_1
+x
+	
+queries%
+input_53
+
+
+
+Ä*
+name
+
+"
+
+input_53¯
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_image_to_token_q_proj_bias
+x
+
+
+input_37L
+weightB
+@
+>d_transformer_layers_1_cross_attn_image_to_token_q_proj_weight"
+x_81
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_24˜
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_image_to_token_k_proj_bias
+x
+
+
+input_53L
+weightB
+@
+>d_transformer_layers_1_cross_attn_image_to_token_k_proj_weight!
+x_85
+
+
+
+Ä*
+name
+
+"
+	linear_25ˆ
+linearH
+bias@
+>
+<d_transformer_layers_1_cross_attn_image_to_token_v_proj_bias
+x
+	
+queriesL
+weightB
+@
+>d_transformer_layers_1_cross_attn_image_to_token_v_proj_weight!
+x_89
+
+
+
+Ä*
+name
+
+"
+	linear_26b
+const
+var_487
+
+
+*
+name
+
+
+"
+op_487*"
+val
+
+
+
+	
+Ä s
+reshape
+shape
+	
+var_487
+x
+
+x_81'
+x_83
+
+
+Ä 
+
+*
+name
+
+
+"
+x_83a
+const
+var_496
+
+
+*
+name
+
+
+"
+op_496*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_496
+x
+
+x_85&
+x_87
+
+
+
+
+*
+name
+
+
+"
+x_87a
+const
+var_505
+
+
+*
+name
+
+
+"
+op_505*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_505
+x
+
+x_89&
+x_91
+
+
+
+
+*
+name
+
+
+"
+x_91j
+const
+v_11_perm_0
+
+
+*!
+name
+
+"
+v_11_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_5_y_0
+*
+name
+
+"
+	mul_5_y_0*
+val
+
+
+
+
+  Ä>o
+mul
+y
+
+	mul_5_y_0
+x
+
+x_83(
+mul_5
+
+
+Ä 
+
+*
+name
+
+	"
+mul_5m
+const
+matmul_5_transpose_y_0
+*,
+name$
+
+"
+matmul_5_transpose_y_0*
+val
+
+
+m
+const
+matmul_5_transpose_x_0
+*,
+name$
+
+"
+matmul_5_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_38_perm_0
+
+
+*)
+name!
+
+"
+transpose_38_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_39_perm_0
+
+
+*)
+name!
+
+"
+transpose_39_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇè
+	transpose
+x
+
+x_87
+perm
+
+transpose_39_perm_0.
+transpose_39
+
+
+
+
+*"
+name
+
+"
+transpose_48ë
+	transpose
+x	
+
+mul_5
+perm
+
+transpose_38_perm_0/
+transpose_38
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_49Ÿ
+matmul
+y
+
+transpose_39
+x
+
+transpose_38)
+transpose_x
+
+matmul_5_transpose_x_0)
+transpose_y
+
+matmul_5_transpose_y_0+
+matmul_5
+
+
+
+Ä 
+*
+name
+
+"
+
+matmul_5j
+const
+softmax_5_axis_0
+*&
+name
+
+"
+softmax_5_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇâ
+softmax
+x
+
+
+matmul_5
+axis
+
+softmax_5_axis_0,
+	softmax_5
+
+
+
+Ä 
+*
+name
+
+"
+	softmax_5e
+const
+x_93_transpose_x_0
+*(
+name 
+
+"
+x_93_transpose_x_0*
+val
+
+
+ e
+const
+x_93_transpose_y_0
+*(
+name 
+
+"
+x_93_transpose_y_0*
+val
+
+
+ 
+	transpose
+x
+
+x_91
+perm
+
+v_11_perm_0&
+v_11
+
+
+
+
+*"
+name
+
+"
+transpose_50æ
+matmul
+y
+
+v_11
+x
+
+	softmax_5%
+transpose_x
+
+x_93_transpose_x_0%
+transpose_y
+
+x_93_transpose_y_0'
+x_93
+
+
+
+Ä 
+*
+name
+
+
+"
+x_93j
+const
+x_95_perm_0
+
+
+*!
+name
+
+"
+x_95_perm_0*!
+val
+
+
+
+
+
+ b
+const
+var_518
+
+
+*
+name
+
+
+"
+op_518*"
+val
+
+
+
+	
+Ä ÄÄ
+	transpose
+x
+
+x_93
+perm
+
+x_95_perm_0'
+x_95
+
+
+Ä 
+
+*"
+name
+
+"
+transpose_47v
+reshape
+shape
+	
+var_518
+x
+
+x_95&
+input_55
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_55Ç
+linearJ
+biasB
+@
+>d_transformer_layers_1_cross_attn_image_to_token_out_proj_bias
+x
+
+
+input_55N
+weightD
+B
+@d_transformer_layers_1_cross_attn_image_to_token_out_proj_weight(
+
+attn_out_9
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_27s
+add
+y
+
+
+attn_out_9
+x
+
+
+keys_3&
+input_57
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_57p
+const
+keys_axes_0
+
+
+*!
+name
+
+"
+keys_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇ
+
+layer_norm0
+gamma'
+%
+#d_transformer_layers_1_norm4_weight
+epsilon
+
+
+var_91
+x
+
+
+input_57-
+beta%
+#
+!d_transformer_layers_1_norm4_bias
+axes
+
+keys_axes_0"
+keys
+
+
+Ä 
+Ä*
+name
+
+
+"
+keysm
+add
+y
+
+
+key_pe
+x
+
+keys&
+input_61
+
+
+Ä 
+Ä*
+name
+
+"
+
+input_61Â
+linear?
+bias7
+5
+3d_transformer_final_attn_token_to_image_q_proj_bias
+x
+
+
+input_53C
+weight9
+7
+5d_transformer_final_attn_token_to_image_q_proj_weight!
+x_97
+
+
+
+Ä*
+name
+
+"
+	linear_28Á
+linear?
+bias7
+5
+3d_transformer_final_attn_token_to_image_k_proj_bias
+x
+
+
+input_61C
+weight9
+7
+5d_transformer_final_attn_token_to_image_k_proj_weight#
+x_101
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_29„
+linear?
+bias7
+5
+3d_transformer_final_attn_token_to_image_v_proj_bias
+x
+
+keysC
+weight9
+7
+5d_transformer_final_attn_token_to_image_v_proj_weight#
+x_105
+
+
+Ä 
+Ä*
+name
+
+"
+	linear_30a
+const
+var_552
+
+
+*
+name
+
+
+"
+op_552*!
+val
+
+
+
+
+
+r
+reshape
+shape
+	
+var_552
+x
+
+x_97&
+x_99
+
+
+
+
+*
+name
+
+
+"
+x_99b
+const
+var_561
+
+
+*
+name
+
+
+"
+op_561*"
+val
+
+
+
+	
+Ä v
+reshape
+shape
+	
+var_561
+x	
+
+x_101(
+x_103
+
+
+Ä 
+
+*
+name
+
+	"
+x_103b
+const
+var_570
+
+
+*
+name
+
+
+"
+op_570*"
+val
+
+
+
+	
+Ä v
+reshape
+shape
+	
+var_570
+x	
+
+x_105(
+x_107
+
+
+Ä 
+
+*
+name
+
+	"
+x_107d
+const
+v_perm_0
+
+
+*
+name
+
+"
+
+v_perm_0*!
+val
+
+
+
+
+
+ V
+const
+	mul_6_y_0
+*
+name
+
+"
+	mul_6_y_0*
+val
+
+
+
+
+  Ä>n
+mul
+y
+
+	mul_6_y_0
+x
+
+x_99'
+mul_6
+
+
+
+
+*
+name
+
+	"
+mul_6m
+const
+matmul_6_transpose_y_0
+*,
+name$
+
+"
+matmul_6_transpose_y_0*
+val
+
+
+m
+const
+matmul_6_transpose_x_0
+*,
+name$
+
+"
+matmul_6_transpose_x_0*
+val
+
+
+ å
+const#
+transpose_40_perm_0
+
+
+*)
+name!
+
+"
+transpose_40_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇå
+const#
+transpose_41_perm_0
+
+
+*)
+name!
+
+"
+transpose_41_perm_0*3
+val,
+
+
+
+
+ ˝ˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇˇë
+	transpose
+x	
+
+x_103
+perm
+
+transpose_41_perm_0/
+transpose_41
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_44ê
+	transpose
+x	
+
+mul_6
+perm
+
+transpose_40_perm_0.
+transpose_40
+
+
+
+
+*"
+name
+
+"
+transpose_45Ÿ
+matmul
+y
+
+transpose_41
+x
+
+transpose_40)
+transpose_x
+
+matmul_6_transpose_x_0)
+transpose_y
+
+matmul_6_transpose_y_0+
+matmul_6
+
+
+
+
+Ä *
+name
+
+"
+
+matmul_6j
+const
+softmax_6_axis_0
+*&
+name
+
+"
+softmax_6_axis_0*
+val
+
+
+
+ˇˇˇˇˇˇˇˇˇâ
+softmax
+x
+
+
+matmul_6
+axis
+
+softmax_6_axis_0,
+	softmax_6
+
+
+
+
+Ä *
+name
+
+"
+	softmax_6g
+const
+x_109_transpose_x_0
+*)
+name!
+
+"
+x_109_transpose_x_0*
+val
+
+
+ g
+const
+x_109_transpose_y_0
+*)
+name!
+
+"
+x_109_transpose_y_0*
+val
+
+
+ {
+	transpose
+x	
+
+x_107
+perm
+
+
+v_perm_0$
+v
+
+
+
+Ä 
+*"
+name
+
+"
+transpose_46æ
+matmul
+
+y
+
+v
+x
+
+	softmax_6&
+transpose_x
+
+x_109_transpose_x_0&
+transpose_y
+
+x_109_transpose_y_0'
+x_109
+
+
+
+
+*
+name
+
+	"
+x_109l
+const
+x_111_perm_0
+
+
+*"
+name
+
+"
+x_111_perm_0*!
+val
+
+
+
+
+
+ a
+const
+var_583
+
+
+*
+name
+
+
+"
+op_583*!
+val
+
+
+
+
+
+ÄÇ
+	transpose
+x	
+
+x_109
+perm
+
+x_111_perm_0'
+x_111
+
+
+
+
+*"
+name
+
+"
+transpose_43v
+reshape
+shape
+	
+var_583
+x	
+
+x_111%
+input_63
+
+
+
+Ä*
+name
+
+"
+
+input_63Ì
+linearA
+bias9
+7
+5d_transformer_final_attn_token_to_image_out_proj_bias
+x
+
+
+input_63E
+weight;
+9
+7d_transformer_final_attn_token_to_image_out_proj_weight%
+attn_out
+
+
+
+Ä*
+name
+
+"
+	linear_31q
+add
+y
+
+
+attn_out
+x
+	
+queries%
+input_65
+
+
+
+Ä*
+name
+
+"
+
+input_65l
+const
+	hs_axes_0
+
+
+*
+name
+
+"
+	hs_axes_0*'
+val 
+
+
+
+
+
+ˇˇˇˇˇˇˇˇˇÎ
+
+layer_norm1
+gamma(
+&
+$d_transformer_norm_final_attn_weight
+epsilon
+
+
+var_91
+x
+
+
+input_65.
+beta&
+$
+"d_transformer_norm_final_attn_bias
+axes
+
+	hs_axes_0
+hs
+
+
+
+Ä*
+name
+
+"
+hsp
+const
+var_603_begin_0
+
+
+*$
+name
+
+"
+op_603_begin_0* 
+val
+
+
+	
+
+  m
+const
+var_603_end_0
+
+
+*"
+name
+
+"
+op_603_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_603_end_mask_0
+
+
+*'
+name
+
+"
+op_603_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_603_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_603_squeeze_mask_0* 
+val
+
+
+	
+
+  „
+slice_by_index*
+squeeze_mask
+
+var_603_squeeze_mask_0
+end
+
+var_603_end_0
+x
+
+hs
+begin
+
+var_603_begin_0"
+end_mask
+
+var_603_end_mask_0
+var_603
+
+
+Ä*
+name
+
+
+"
+op_603p
+const
+var_618_begin_0
+
+
+*$
+name
+
+"
+op_618_begin_0* 
+val
+
+
+	
+
+  m
+const
+var_618_end_0
+
+
+*"
+name
+
+"
+op_618_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_618_end_mask_0
+
+
+*'
+name
+
+"
+op_618_end_mask_0* 
+val
+
+
+	
+
+ Ω
+slice_by_index
+end
+
+var_618_end_0
+x
+
+hs
+begin
+
+var_618_begin_0"
+end_mask
+
+var_618_end_mask_0$
+var_618
+
+
+
+Ä*
+name
+
+
+"
+op_618h
+identity
+x
+	
+var_618#
+tokens
+
+
+
+Ä*%
+name
+
+"
+mask_tokens_outn
+const
+var_626_perm_0
+
+
+*#
+name
+
+"
+op_626_perm_0* 
+val
+
+
+	
+
+ b
+const
+var_627
+
+
+*
+name
+
+
+"
+op_627*"
+val
+
+
+
+	
+Ä@@Å
+	transpose
+x
+
+keys
+perm
+
+var_626_perm_0%
+var_626
+
+
+Ä
+Ä *"
+name
+
+"
+transpose_42~
+reshape
+shape
+	
+var_627
+x
+	
+var_626+
+input_67
+
+
+Ä
+@
+@*
+name
+
+"
+
+input_67h
+const
+var_640_pad_type_0
+*'
+name
+
+"
+op_640_pad_type_0*
+val
+
+	"
+valids
+const!
+var_640_strides_0
+
+
+*&
+name
+
+"
+op_640_strides_0*
+val
+
+
+
+
+m
+const
+var_640_pad_0
+
+
+*"
+name
+
+"
+op_640_pad_0*!
+val
+
+
+
+
+
+    w
+const#
+var_640_dilations_0
+
+
+*(
+name 
+
+"
+op_640_dilations_0*
+val
+
+
+
+
+`
+const
+var_640_groups_0
+*%
+name
+
+"
+op_640_groups_0*
+val
+
+
+£
+const7
+'var_640_has_output_shape_output_shape_0
+
+
+*<
+name4
+,
+*"(
+&op_640_has_output_shape_output_shape_0*#
+val
+
+
+
+
+
+@ÄÄ≈
+conv_transpose
+pad
+
+var_640_pad_0;
+output_shape+
+)
+'var_640_has_output_shape_output_shape_0
+groups
+
+var_640_groups_0$
+	dilations
+
+var_640_dilations_0"
+pad_type
+
+var_640_pad_type_0%
+bias
+
+d_output_upscaling_0_bias
+x
+
+
+input_67 
+strides
+
+var_640_strides_0)
+weight
+
+d_output_upscaling_0_weight<
+var_640_has_output_shape 
+
+
+@
+Ä
+Ä*-
+name%
+
+"
+op_640_has_output_shape~
+add
+y
+
+hr1!
+x
+
+var_640_has_output_shape)
+x_113 
+
+
+@
+Ä
+Ä*
+name
+
+	"
+x_113a
+const
+u_axes_0
+
+
+*
+name
+
+"
+
+u_axes_0*
+val
+
+
+
+
+[
+const
+u_keep_dims_0
+*#
+name
+
+"
+u_keep_dims_0*
+val
+
+
+ì
+reduce_mean
+x	
+
+x_113
+axes
+
+
+u_axes_0
+	keep_dims
+
+u_keep_dims_0%
+u 
+
+
+
+Ä
+Ä*
+name
+
+"
+ul
+sub
+
+y
+
+u
+x	
+
+x_113+
+var_653 
+
+
+@
+Ä
+Ä*
+name
+
+
+"
+op_653c
+const
+var_645_promoted
+*%
+name
+
+"
+op_645_promoted*
+val
+
+
+
+
+   @}
+pow
+y
+
+var_645_promoted
+x
+	
+var_653+
+var_654 
+
+
+@
+Ä
+Ä*
+name
+
+
+"
+op_654a
+const
+s_axes_0
+
+
+*
+name
+
+"
+
+s_axes_0*
+val
+
+
+
+
+[
+const
+s_keep_dims_0
+*#
+name
+
+"
+s_keep_dims_0*
+val
+
+
+ï
+reduce_mean
+x
+	
+var_654
+axes
+
+
+s_axes_0
+	keep_dims
+
+s_keep_dims_0%
+s 
+
+
+
+Ä
+Ä*
+name
+
+"
+sQ
+const
+var_658
+*
+name
+
+
+"
+op_658*
+val
+
+
+
+
+Ω7Ü5n
+add
+y
+	
+var_658
+
+x
+
+s+
+var_659 
+
+
+
+Ä
+Ä*
+name
+
+
+"
+op_659c
+sqrt
+x
+	
+var_659+
+var_660 
+
+
+
+Ä
+Ä*
+name
+
+
+"
+op_660n
+real_div
+y
+	
+var_660
+x
+	
+var_653%
+x 
+
+
+@
+Ä
+Ä*
+name
+
+"
+xç
+const
+input_69_mean_0
+
+
+@*%
+name
+
+"
+input_69_mean_0*<
+val5
+
+
+@*%
+@model_path/weights/weight.binÄ¿ˇï
+const#
+input_69_variance_0
+
+
+@*)
+name!
+
+"
+input_69_variance_0*<
+val5
+
+
+@*%
+@model_path/weights/weight.bin¿¬ˇè
+const 
+input_69_gamma_0
+
+
+@*&
+name
+
+"
+input_69_gamma_0*<
+val5
+
+
+@*%
+@model_path/weights/weight.binÄ≈ˇç
+const
+input_69_beta_0
+
+
+@*%
+name
+
+"
+input_69_beta_0*<
+val5
+
+
+@*%
+@model_path/weights/weight.bin¿«ˇh
+const
+input_69_epsilon_0
+*(
+name 
+
+"
+input_69_epsilon_0*
+val
+
+
+
+
+¨≈'7á
+
+batch_norm!
+epsilon
+
+input_69_epsilon_0
+
+x
+
+x
+beta
+
+input_69_beta_0
+gamma
+
+input_69_gamma_0
+mean
+
+input_69_mean_0#
+variance
+
+input_69_variance_0,
+input_69 
+
+
+@
+Ä
+Ä*
+name
+
+"
+
+input_69c
+const
+input_71_mode_0
+*%
+name
+
+"
+input_71_mode_0*
+val
+
+	"
+EXACTÑ
+gelu
+x
+
+
+input_69
+mode
+
+input_71_mode_0,
+input_71 
+
+
+@
+Ä
+Ä*
+name
+
+"
+
+input_71h
+const
+var_683_pad_type_0
+*'
+name
+
+"
+op_683_pad_type_0*
+val
+
+	"
+valids
+const!
+var_683_strides_0
+
+
+*&
+name
+
+"
+op_683_strides_0*
+val
+
+
+
+
+m
+const
+var_683_pad_0
+
+
+*"
+name
+
+"
+op_683_pad_0*!
+val
+
+
+
+
+
+    w
+const#
+var_683_dilations_0
+
+
+*(
+name 
+
+"
+op_683_dilations_0*
+val
+
+
+
+
+`
+const
+var_683_groups_0
+*%
+name
+
+"
+op_683_groups_0*
+val
+
+
+£
+const7
+'var_683_has_output_shape_output_shape_0
+
+
+*<
+name4
+,
+*"(
+&op_683_has_output_shape_output_shape_0*#
+val
+
+
+
+
+
+ ÄÄ≈
+conv_transpose
+pad
+
+var_683_pad_0;
+output_shape+
+)
+'var_683_has_output_shape_output_shape_0
+groups
+
+var_683_groups_0$
+	dilations
+
+var_683_dilations_0"
+pad_type
+
+var_683_pad_type_0%
+bias
+
+d_output_upscaling_3_bias
+x
+
+
+input_71 
+strides
+
+var_683_strides_0)
+weight
+
+d_output_upscaling_3_weight<
+var_683_has_output_shape 
+
+
+ 
+Ä
+Ä*-
+name%
+
+"
+op_683_has_output_shapeÑ
+add
+y
+
+hr0!
+x
+
+var_683_has_output_shape,
+input_73 
+
+
+ 
+Ä
+Ä*
+name
+
+"
+
+input_73w
+const!
+upscaled_embedding_mode_0
+*/
+name'
+
+"
+upscaled_embedding_mode_0*
+val
+
+	"
+EXACT¢
+gelu
+x
+
+
+input_73%
+mode
+
+upscaled_embedding_mode_06
+upscaled_embedding 
+
+
+ 
+Ä
+Ä*(
+name 
+
+"
+upscaled_embeddingp
+const
+var_695_begin_0
+
+
+*$
+name
+
+"
+op_695_begin_0* 
+val
+
+
+	
+
+   m
+const
+var_695_end_0
+
+
+*"
+name
+
+"
+op_695_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_695_end_mask_0
+
+
+*'
+name
+
+"
+op_695_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_695_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_695_squeeze_mask_0* 
+val
+
+
+	
+
+  Á
+slice_by_index*
+squeeze_mask
+
+var_695_squeeze_mask_0
+end
+
+var_695_end_0
+x
+
+
+tokens
+begin
+
+var_695_begin_0"
+end_mask
+
+var_695_end_mask_0
+var_695
+
+
+Ä*
+name
+
+
+"
+op_695“
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_0_layers_0_bias
+x
+	
+var_695;
+weight1
+/
+-d_output_hypernetworks_mlps_0_layers_0_weight
+input_77
+
+
+Ä*
+name
+
+"
+	linear_32Z
+relu
+x
+
+
+input_77
+input_79
+
+
+Ä*
+name
+
+"
+
+input_79”
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_0_layers_1_bias
+x
+
+
+input_79;
+weight1
+/
+-d_output_hypernetworks_mlps_0_layers_1_weight
+input_81
+
+
+Ä*
+name
+
+"
+	linear_33Z
+relu
+x
+
+
+input_81
+input_83
+
+
+Ä*
+name
+
+"
+
+input_83—
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_0_layers_2_bias
+x
+
+
+input_83;
+weight1
+/
+-d_output_hypernetworks_mlps_0_layers_2_weight
+var_717
+
+
+ *
+name
+
+"
+	linear_34p
+const
+var_725_begin_0
+
+
+*$
+name
+
+"
+op_725_begin_0* 
+val
+
+
+	
+
+  m
+const
+var_725_end_0
+
+
+*"
+name
+
+"
+op_725_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_725_end_mask_0
+
+
+*'
+name
+
+"
+op_725_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_725_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_725_squeeze_mask_0* 
+val
+
+
+	
+
+  Á
+slice_by_index*
+squeeze_mask
+
+var_725_squeeze_mask_0
+end
+
+var_725_end_0
+x
+
+
+tokens
+begin
+
+var_725_begin_0"
+end_mask
+
+var_725_end_mask_0
+var_725
+
+
+Ä*
+name
+
+
+"
+op_725“
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_1_layers_0_bias
+x
+	
+var_725;
+weight1
+/
+-d_output_hypernetworks_mlps_1_layers_0_weight
+input_87
+
+
+Ä*
+name
+
+"
+	linear_35Z
+relu
+x
+
+
+input_87
+input_89
+
+
+Ä*
+name
+
+"
+
+input_89”
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_1_layers_1_bias
+x
+
+
+input_89;
+weight1
+/
+-d_output_hypernetworks_mlps_1_layers_1_weight
+input_91
+
+
+Ä*
+name
+
+"
+	linear_36Z
+relu
+x
+
+
+input_91
+input_93
+
+
+Ä*
+name
+
+"
+
+input_93—
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_1_layers_2_bias
+x
+
+
+input_93;
+weight1
+/
+-d_output_hypernetworks_mlps_1_layers_2_weight
+var_747
+
+
+ *
+name
+
+"
+	linear_37p
+const
+var_755_begin_0
+
+
+*$
+name
+
+"
+op_755_begin_0* 
+val
+
+
+	
+
+  m
+const
+var_755_end_0
+
+
+*"
+name
+
+"
+op_755_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_755_end_mask_0
+
+
+*'
+name
+
+"
+op_755_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_755_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_755_squeeze_mask_0* 
+val
+
+
+	
+
+  Á
+slice_by_index*
+squeeze_mask
+
+var_755_squeeze_mask_0
+end
+
+var_755_end_0
+x
+
+
+tokens
+begin
+
+var_755_begin_0"
+end_mask
+
+var_755_end_mask_0
+var_755
+
+
+Ä*
+name
+
+
+"
+op_755“
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_2_layers_0_bias
+x
+	
+var_755;
+weight1
+/
+-d_output_hypernetworks_mlps_2_layers_0_weight
+input_97
+
+
+Ä*
+name
+
+"
+	linear_38Z
+relu
+x
+
+
+input_97
+input_99
+
+
+Ä*
+name
+
+"
+
+input_99‘
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_2_layers_1_bias
+x
+
+
+input_99;
+weight1
+/
+-d_output_hypernetworks_mlps_2_layers_1_weight 
+	input_101
+
+
+Ä*
+name
+
+"
+	linear_39]
+relu
+x
+
+	input_101 
+	input_103
+
+
+Ä*
+name
+
+"
+	input_103“
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_2_layers_2_bias
+x
+
+	input_103;
+weight1
+/
+-d_output_hypernetworks_mlps_2_layers_2_weight
+var_777
+
+
+ *
+name
+
+"
+	linear_40p
+const
+var_785_begin_0
+
+
+*$
+name
+
+"
+op_785_begin_0* 
+val
+
+
+	
+
+  m
+const
+var_785_end_0
+
+
+*"
+name
+
+"
+op_785_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_785_end_mask_0
+
+
+*'
+name
+
+"
+op_785_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_785_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_785_squeeze_mask_0* 
+val
+
+
+	
+
+  Á
+slice_by_index*
+squeeze_mask
+
+var_785_squeeze_mask_0
+end
+
+var_785_end_0
+x
+
+
+tokens
+begin
+
+var_785_begin_0"
+end_mask
+
+var_785_end_mask_0
+var_785
+
+
+Ä*
+name
+
+
+"
+op_785”
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_3_layers_0_bias
+x
+	
+var_785;
+weight1
+/
+-d_output_hypernetworks_mlps_3_layers_0_weight 
+	input_107
+
+
+Ä*
+name
+
+"
+	linear_41]
+relu
+x
+
+	input_107 
+	input_109
+
+
+Ä*
+name
+
+"
+	input_109’
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_3_layers_1_bias
+x
+
+	input_109;
+weight1
+/
+-d_output_hypernetworks_mlps_3_layers_1_weight 
+	input_111
+
+
+Ä*
+name
+
+"
+	linear_42]
+relu
+x
+
+	input_111 
+	input_113
+
+
+Ä*
+name
+
+"
+	input_113“
+linear7
+bias/
+-
++d_output_hypernetworks_mlps_3_layers_2_bias
+x
+
+	input_113;
+weight1
+/
+-d_output_hypernetworks_mlps_3_layers_2_weight
+var_807
+
+
+ *
+name
+
+"
+	linear_43_
+const
+hyper_in_axis_0
+*%
+name
+
+"
+hyper_in_axis_0*
+val
+
+
+¢
+stack6
+values,
+	
+var_717
+	
+var_747
+	
+var_777
+	
+var_807
+axis
+
+hyper_in_axis_0$
+hyper_in
+
+
+
+ *
+name
+
+"
+
+hyper_inb
+const
+var_830
+
+
+*
+name
+
+
+"
+op_830*"
+val
+
+
+
+	
+ ÄÄÅ
+reshape
+shape
+	
+var_830
+x
+
+upscaled_embedding%
+var_831
+
+
+ 
+ÄÄ*
+name
+
+
+"
+op_831j
+const
+var_832_transpose_x_0
+**
+name"
+
+"
+op_832_transpose_x_0*
+val
+
+
+ j
+const
+var_832_transpose_y_0
+**
+name"
+
+"
+op_832_transpose_y_0*
+val
+
+
+ ∆
+matmul
+y
+	
+var_831
+x
+
+
+hyper_in(
+transpose_x
+
+var_832_transpose_x_0(
+transpose_y
+
+var_832_transpose_y_0%
+var_832
+
+
+
+ÄÄ*
+name
+
+
+"
+op_832l
+const
+var_834
+
+
+*
+name
+
+
+"
+op_834*,
+val%
+
+
+
+
+ˇˇˇˇˇˇˇˇˇÄÄz
+reshape
+shape
+	
+var_834
+x
+	
+var_832)
+masks 
+
+
+
+Ä
+Ä*
+name
+
+
+"
+op_835√
+linear/
+bias'
+%
+#d_iou_prediction_head_layers_0_bias
+x
+	
+var_6033
+weight)
+'
+%d_iou_prediction_head_layers_0_weight 
+	input_117
+
+
+Ä*
+name
+
+"
+	linear_44]
+relu
+x
+
+	input_117 
+	input_119
+
+
+Ä*
+name
+
+"
+	input_119≈
+linear/
+bias'
+%
+#d_iou_prediction_head_layers_1_bias
+x
+
+	input_1193
+weight)
+'
+%d_iou_prediction_head_layers_1_weight 
+	input_121
+
+
+Ä*
+name
+
+"
+	linear_45]
+relu
+x
+
+	input_121 
+	input_123
+
+
+Ä*
+name
+
+"
+	input_123ƒ
+linear/
+bias'
+%
+#d_iou_prediction_head_layers_2_bias
+x
+
+	input_1233
+weight)
+'
+%d_iou_prediction_head_layers_2_weight
+	input_125
+
+
+*
+name
+
+"
+	linear_46V
+sigmoid
+x
+
+	input_125
+iou
+
+
+*
+name
+
+
+"
+op_853p
+const
+var_861_begin_0
+
+
+*$
+name
+
+"
+op_861_begin_0* 
+val
+
+
+	
+
+   m
+const
+var_861_end_0
+
+
+*"
+name
+
+"
+op_861_end_0*!
+val
+
+
+
+
+
+Äv
+const"
+var_861_end_mask_0
+
+
+*'
+name
+
+"
+op_861_end_mask_0* 
+val
+
+
+	
+
+ ~
+const&
+var_861_squeeze_mask_0
+
+
+*+
+name#
+
+"
+op_861_squeeze_mask_0* 
+val
+
+
+	
+
+  „
+slice_by_index*
+squeeze_mask
+
+var_861_squeeze_mask_0
+end
+
+var_861_end_0
+x
+
+hs
+begin
+
+var_861_begin_0"
+end_mask
+
+var_861_end_mask_0
+var_861
+
+
+Ä*
+name
+
+
+"
+op_861√
+linear/
+bias'
+%
+#d_pred_obj_score_head_layers_0_bias
+x
+	
+var_8613
+weight)
+'
+%d_pred_obj_score_head_layers_0_weight 
+	input_129
+
+
+Ä*
+name
+
+"
+	linear_47]
+relu
+x
+
+	input_129 
+	input_131
+
+
+Ä*
+name
+
+"
+	input_131≈
+linear/
+bias'
+%
+#d_pred_obj_score_head_layers_1_bias
+x
+
+	input_1313
+weight)
+'
+%d_pred_obj_score_head_layers_1_weight 
+	input_133
+
+
+Ä*
+name
+
+"
+	linear_48U
+relu
+x
+
+	input_133
+input
+
+
+Ä*
+name
+
+	"
+inputø
+linear/
+bias'
+%
+#d_pred_obj_score_head_layers_2_bias
+x	
+
+input3
+weight)
+'
+%d_pred_obj_score_head_layers_2_weight
+objscore
+
+
+*
+name
+
+"
+	linear_49"Ê
+	buildInfoÿ"
+
+
+≈"¬
+6
+!
+
+"
+coremltools-version
+	
+"
+9.0
+A
+)
+!
+"
+coremltools-component-torch
+
+
+"
+2.14.1
+E
+(
+ 
+"
+coremltools-source-dialect
+
+"
+TorchScript

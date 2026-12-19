@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"words","type":"string","label":"The words; each word slams in on its own beat (up to 6)","default":"Real work.","placeholder":"Real work."},{"id":"size","type":"number","label":"Text size, px (Trailer A: 250; shrinks on its own if the line would not fit)","default":250,"min":40,"max":400,"step":1,"unit":"px"},{"id":"x","type":"number","label":"Where the line starts, percent of frame width (Trailer A: 17.2)","default":17.2,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"y","type":"number","label":"Where the line sits (its baseline), percent of frame height (Trailer A: 58.3; held above the caption zone while captionSafe is on)","default":58.3,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"beat","type":"number","label":"Seconds between word slams (Trailer A: 0.42)","default":0.42,"min":0.1,"max":5,"step":0.01,"unit":"s"},{"id":"slam","type":"number","label":"How big each word starts before it springs down (Trailer A: 1.9; the first frames of a big slam can run past the frame edge, as in the trailer)","default":1.9,"min":1,"max":3,"step":0.05},{"id":"plus","type":"boolean","label":"Gold + spins in ahead of the first word","default":true},{"id":"goldWord","type":"boolean","label":"Color the key word gold (Trailer A end-card highlight)","default":false},{"id":"underline","type":"boolean","label":"Gold underline draws under the key word (Trailer B underline)","default":false},{"id":"keyWord","type":"number","label":"Which word is the key word, 1 = first (0 = the last word)","default":0,"min":0,"max":6,"step":1},{"id":"textColor","type":"color","label":"Text color","default":"#ffffff"},{"id":"accent","type":"color","label":"Gold accent (+, gold word, underline)","default":"#fcbc04"},{"id":"shadow","type":"boolean","label":"Soft navy shadow so white words read over footage","default":true},{"id":"hold","type":"number","label":"Seconds from the last slam to the exit (Trailer A: 0.88)","default":0.88,"min":0.2,"max":600,"step":0.01,"unit":"s"},{"id":"exit","type":"boolean","label":"Push in and cut out at the end (Trailer A); off = just cut out","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Keyword Slam</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #art { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); overflow: hidden; }
+      #art text { font-family: "Sora", sans-serif; font-weight: 800; white-space: pre; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <svg id="art" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="sh" filterUnits="userSpaceOnUse" x="-400" y="-400" width="2720" height="1880">
+              <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#02142d" flood-opacity="0.55" />
+            </filter>
+          </defs>
+          <g id="grp" data-layout-allow-overflow></g>
+        </svg>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Keyword Slam (Trailer A v6, 21.0-22.5 s "Real work.", lifted) =================
+      // From edits/channel-trailer-ab/from-scratch/index.html, drawTitle (lines 337-361):
+      //   each word lands on its own beat: k = spring(t - t0, 380, 19), scale 1.9 -> 1 about its left baseline,
+      //   dropping in from 60 px (at 250 px text) above, visible after 0.05 s; Sora ExtraBold, tracking -0.02 em,
+      //   word gap 0.26 em, the gold + parked 0.6 em left of the line, 0.36 em above the baseline, 0.64 em big.
+      //   exit: the whole frame pushes in 10% (easeIn3 over 0.6 s) and cuts.
+      // On/off extras: the gold key word is the end card's "real" (lines 585-594); the underline is Trailer B's
+      // title.html bar (0.125 em thick, draws left to right in 0.3 s, power2.out). The + spins in with the
+      // trailer's tag-slab spring (lines 425-426) because the trailer's + arrived from the full-frame swell.
+      const SORA800 = [0.204,0.324,0.516,0.732,0.65,0.904,0.745,0.27,0.398,0.398,0.571,0.598,0.276,0.51,0.276,0.428,0.769,0.43,0.636,0.638,0.682,0.651,0.696,0.618,0.677,0.696,0.276,0.276,0.598,0.59,0.598,0.566,1.129,0.79,0.696,0.802,0.778,0.592,0.56,0.833,0.798,0.338,0.644,0.777,0.562,0.988,0.885,0.864,0.676,0.864,0.74,0.659,0.626,0.771,0.75,1.08,0.73,0.658,0.645,0.398,0.428,0.398,0.632,0.594,0.3,0.6,0.708,0.613,0.708,0.628,0.383,0.69,0.656,0.342,0.346,0.661,0.324,0.988,0.656,0.682,0.708,0.708,0.424,0.562,0.436,0.65,0.609,0.946,0.614,0.577,0.506,0.398,0.376,0.398,0.559]; // Sora ExtraBold advance widths (em) for ASCII 32-126, so layout never waits on font load
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24, RIGHT_MARGIN = 96;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const color = (v, d) => { let c = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(c) ? c : d; };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const lerp = (a, b, u) => a + (b - a) * u;
+      const easeIn3 = (u) => u * u * u;
+      const power2out = (u) => 1 - (1 - u) * (1 - u);
+      function spring(t, k = 170, c = 26) {           // Trailer A's step response 0 -> 1, mass 1
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      const TRACK = -0.02;
+      function textW(s, size) { let w = 0; for (const ch of s) { const c = ch.codePointAt(0); w += (c >= 32 && c < 127 ? SORA800[c - 32] : 0.68) + TRACK; } return w * size; }
+
+      // ---------- knobs ----------
+      let WORDS = String(V.words == null ? "Real work." : V.words).replace(/\s+/g, " ").trim().split(" ").filter(Boolean).slice(0, 6);
+      if (!WORDS.length) WORDS = ["Real", "work."];
+      const N = WORDS.length;
+      let SIZE = num(V.size, 40, 400, 250);
+      const BEAT = num(V.beat, 0.1, 5, 0.42);
+      const SLAM = num(V.slam, 1, 3, 1.9);
+      const PLUS = bool(V.plus, true);
+      const GOLD_WORD = bool(V.goldWord, false);
+      const UNDERLINE = bool(V.underline, false);
+      const KEY = (() => { const k = Math.round(num(V.keyWord, 0, 6, 0)); return k >= 1 && k <= N ? k - 1 : N - 1; })();
+      const TEXT = color(V.textColor, "#ffffff");
+      const ACCENT = color(V.accent, "#fcbc04");
+      const SHADOW = bool(V.shadow, true);
+      const HOLD = num(V.hold, 0.2, 600, 0.88);
+      const EXIT = bool(V.exit, true);
+      const PUSH = 1.10;
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP - 8 : FH - EDGE;   // lowest point the piece may reach
+
+      // ---------- layout: one line, shrunk to fit, kept off the frame edges and out of the caption zone ----------
+      let X0 = num(V.x, 0, 100, 17.2) / 100 * FW;
+      let Y = num(V.y, 0, 100, 58.3) / 100 * FH;
+      const lineW = (s) => WORDS.reduce((a, w) => a + textW(w, s), 0) + (N - 1) * 0.26 * s;
+      const plusLead = (s) => (PLUS ? 0.6 * s + 0.32 * s * 1.25 : 0);   // room the + needs left of the line (spring overshoot included)
+      X0 = Math.max(X0, EDGE + plusLead(SIZE));
+      if (X0 + lineW(SIZE) > FW - RIGHT_MARGIN) {
+        // first slide the line left, then shrink it
+        X0 = Math.max(EDGE + plusLead(SIZE), FW - RIGHT_MARGIN - lineW(SIZE));
+        if (X0 + lineW(SIZE) > FW - RIGHT_MARGIN) { SIZE = SIZE * (FW - RIGHT_MARGIN - EDGE) / (lineW(SIZE) + plusLead(SIZE)); X0 = EDGE + plusLead(SIZE); }
+      }
+      // lowest ink: descenders (0.22 em) or the underline (0.185 em) below the baseline, after the 10% push about centre
+      const below = Math.max(0.22, UNDERLINE ? 0.185 : 0) * SIZE;
+      const maxBase = FH / 2 + (BOTTOM - FH / 2) / (EXIT ? PUSH : 1) - below;
+      const minBase = FH / 2 - (FH / 2 - EDGE) / (EXIT ? PUSH : 1) + 0.73 * SIZE;
+      Y = clamp(Y, minBase, maxBase);
+      const XS = []; { let x = X0; for (const w of WORDS) { XS.push(x); x += textW(w, SIZE) + 0.26 * SIZE; } }
+
+      // ---------- build ----------
+      const NS = "http://www.w3.org/2000/svg";
+      const art = document.getElementById("art");
+      art.setAttribute("viewBox", `0 0 ${FW} ${FH}`);   // SVG user units = stage px
+      const sh = document.getElementById("sh");
+      sh.setAttribute("width", FW + 800); sh.setAttribute("height", FH + 800);   // shadow region: the frame plus 400 px all round
+      const grp = document.getElementById("grp");
+      if (SHADOW) grp.setAttribute("filter", "url(#sh)");
+      const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || grp).appendChild(e); return e; };
+      const plus = PLUS ? mk("path", { d: "M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z", fill: ACCENT, visibility: "hidden" }) : null;
+      const PX = X0 - 0.6 * SIZE, PY = Y - 0.36 * SIZE, PS = 0.64 * SIZE;
+      const keyText = WORDS[KEY].replace(/[.,!?;:]+$/, "") || WORDS[KEY];
+      const ul = UNDERLINE ? mk("rect", { x: XS[KEY], y: Y + 0.06 * SIZE, width: textW(keyText, SIZE), height: 0.125 * SIZE, fill: ACCENT, visibility: "hidden" }) : null;
+      const words = WORDS.map((w, i) => {
+        const g = mk("g", { visibility: "hidden" });
+        const t = mk("text", { x: 0, y: 0, "font-size": SIZE.toFixed(2), fill: (GOLD_WORD && i === KEY) ? ACCENT : TEXT, style: `letter-spacing:${TRACK}em` }, g);
+        t.textContent = w;
+        return g;
+      });
+      const T0 = WORDS.map((_, i) => 0.1 + i * BEAT);       // trailer: "Real" 0.1 s in, "work." 0.42 s later
+      const T_UL = T0[KEY] + 0.25;
+      const T_PUSH = T0[N - 1] + HOLD;
+      const TOTAL = EXIT ? T_PUSH + 0.6 : T_PUSH;
+
+      function draw(t) {
+        const push = EXIT ? 1 + (PUSH - 1) * easeIn3(clamp((t - T_PUSH) / 0.6, 0, 1)) : 1;
+        grp.setAttribute("transform", `translate(${FW / 2} ${FH / 2}) scale(${push.toFixed(5)}) translate(${-FW / 2} ${-FH / 2})`);
+        if (plus) {
+          const kp = spring(t, 200, 13);
+          if (kp * PS > 0.5) {
+            plus.setAttribute("visibility", "visible");
+            plus.setAttribute("transform", `translate(${PX.toFixed(2)} ${PY.toFixed(2)}) rotate(${((1 - kp) * 180).toFixed(3)}) scale(${(kp * PS / 100).toFixed(4)})`);
+          } else plus.setAttribute("visibility", "hidden");
+        }
+        words.forEach((g, i) => {
+          const t0 = T0[i];
+          if (t < t0) { g.setAttribute("visibility", "hidden"); return; }
+          const k = spring(t - t0, 380, 19);
+          const sc = lerp(SLAM, 1, k), yy = Y + (1 - k) * -0.24 * SIZE;
+          g.setAttribute("visibility", "visible");
+          g.setAttribute("opacity", clamp((t - t0) / 0.05, 0, 1).toFixed(3));
+          g.setAttribute("transform", `translate(${XS[i].toFixed(2)} ${yy.toFixed(2)}) scale(${sc.toFixed(5)})`);
+        });
+        if (ul) {
+          const u = clamp((t - T_UL) / 0.3, 0, 1);
+          if (u <= 0) ul.setAttribute("visibility", "hidden");
+          else { ul.setAttribute("visibility", "visible"); ul.setAttribute("width", (textW(keyText, SIZE) * power2out(u)).toFixed(2)); }
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

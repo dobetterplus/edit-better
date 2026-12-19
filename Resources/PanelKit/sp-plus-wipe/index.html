@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Plus Transition</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="art" viewBox="0 0 1920 1080">
+          <defs>
+            <path id="P" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" />
+            <mask id="holeMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="2320" height="1480">
+              <rect x="-200" y="-200" width="2320" height="1480" fill="#fff" />
+              <g transform="translate(960 540)"><use id="hole" href="#P" fill="#000" /></g>
+            </mask>
+          </defs>
+          <g id="sparks" transform="translate(960 540)"></g>
+          <g transform="translate(960 540)">
+            <use id="pg" href="#P" fill="#fcbc04" />
+            <use id="pb" href="#P" fill="#1666ba" />
+          </g>
+          <g mask="url(#holeMask)">
+            <g transform="translate(960 540)"><use id="pn" href="#P" fill="#08488f" /></g>
+            <rect id="cover" x="-200" y="-200" width="2320" height="1480" fill="#08488f" opacity="0" />
+          </g>
+        </svg>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const NS = "http://www.w3.org/2000/svg";
+        const sp = document.getElementById("sparks");
+        const sparks = Array.from({ length: 10 }, (_, i) => {
+          const u = document.createElementNS(NS, "use"); u.setAttribute("href", "#P"); u.setAttribute("fill", i % 3 === 0 ? "#ffffff" : "#fcbc04");
+          sp.appendChild(u);
+          const a = (i / 10) * Math.PI * 2 + 0.25, d = 520 + (i % 3) * 180;
+          return { u, x: Math.cos(a) * d, y: Math.sin(a) * d * 0.7, s: 0.35 + (i % 4) * 0.12 };
+        });
+        const tl = gsap.timeline({ paused: true });
+        const O = { svgOrigin: "0 0" };
+        // 1. a ring of small pluses bursts out from the centre
+        sparks.forEach((o, i) => {
+          tl.fromTo(o.u, { x: 0, y: 0, scale: 0, rotation: 0, ...O }, { x: o.x, y: o.y, scale: o.s, rotation: 180, duration: 0.7, ease: "expo.out", ...O }, 0.02 + i * 0.012);
+          tl.to(o.u, { scale: 0, duration: 0.3, ease: "power2.in", ...O }, 0.55 + i * 0.012);
+        });
+        // 2. gold, then blue, then navy pluses grow and turn until they swallow the frame
+        tl.fromTo("#pg", { scale: 0, rotation: -90, ...O }, { scale: 80, rotation: 0, duration: 0.75, ease: "power3.in", ...O }, 0.08);
+        tl.fromTo("#pb", { scale: 0, rotation: -90, ...O }, { scale: 80, rotation: 0, duration: 0.75, ease: "power3.in", ...O }, 0.22);
+        tl.fromTo("#pn", { scale: 0, rotation: -90, ...O }, { scale: 80, rotation: 0, duration: 0.75, ease: "power3.in", ...O }, 0.36);
+        // fully covered: lock the cover on, drop the layers underneath (this is the cut point for the edit)
+        const TC = 1.11;
+        tl.set("#cover", { attr: { opacity: 1 } }, TC);
+        tl.set(["#pg", "#pb", "#sparks"], { opacity: 0 }, TC);
+        // 3. a plus-shaped hole opens in the navy and turns as it grows, revealing the next shot
+        tl.fromTo("#hole", { scale: 0, rotation: 0, ...O }, { scale: 80, rotation: 90, duration: 0.85, ease: "power3.in", ...O }, TC + 0.12);
+        tl.set("#art", { opacity: 0 }, TC + 1.0);
+        tl.set({}, {}, 3.0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

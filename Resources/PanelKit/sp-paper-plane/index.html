@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Paper Plane</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/MotionPathPlugin.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+      #trail { fill: none; stroke: #fff; stroke-width: 6; stroke-dasharray: 2 22; stroke-linecap: round; }
+      #trailmask { fill: none; stroke: #fff; stroke-width: 30; }
+      #route { fill: none; stroke: none; }
+      #plane { position: absolute; left: 0; top: 0; width: 150px; height: 110px; will-change: transform; }
+      #plane svg { width: 150px; height: 110px; overflow: visible; }
+      #target { position: absolute; left: 1430px; top: 330px; width: 220px; height: 220px; }
+      #target .bg { position: absolute; inset: 0; background: #08488f; }
+      #target svg { position: absolute; left: 40px; top: 40px; width: 140px; height: 140px; overflow: visible; }
+      #target .ln { fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      #chk { position: absolute; left: 170px; top: -40px; width: 96px; height: 96px; background: #fcbc04; }
+      #chk svg { position: absolute; inset: 0; width: 96px; height: 96px; }
+      #chk path { fill: none; stroke: #040b18; stroke-width: 9; stroke-linecap: square; }
+      .ring { position: absolute; left: 1540px; top: 440px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 5px solid #fcbc04; border-radius: 50%; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="art" viewBox="0 0 1920 1080">
+          <defs><mask id="m" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2800" height="1900"><path id="trailmask" /></mask></defs>
+          <path id="trail" mask="url(#m)" />
+          <path id="route" />
+        </svg>
+        <div class="ring" id="ring1"></div><div class="ring" id="ring2"></div>
+        <div id="target">
+          <div class="bg"></div>
+          <!-- lucide-static 1.48.0 (inbox.svg), ISC License, Lucide Icons and Contributors -->
+          <svg viewBox="0 0 24 24"><polyline class="ln" points="22 12 16 12 14 15 10 15 8 12 2 12" /><path class="ln" d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
+          <div id="chk"><svg viewBox="0 0 96 96"><path id="cp" d="M26 50 L42 66 L72 32" /></svg></div>
+        </div>
+        <div id="plane">
+          <svg viewBox="0 0 150 110">
+            <!-- a folded paper plane pointing right: two wings and a crease -->
+            <path d="M4 52 L146 8 L60 66 Z" fill="#ffffff" />
+            <path d="M60 66 L146 8 L92 102 Z" fill="#dbe7f5" />
+            <path d="M60 66 L72 96 L92 102 Z" fill="#9cc7ff" />
+            <path d="M146 8 L60 66" stroke="#1666ba" stroke-width="3" fill="none" />
+          </svg>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(MotionPathPlugin, DrawSVGPlugin);
+        // route: enters from past the left edge, swoops up, loops once, glides into the inbox tile
+        const D = "M-220,640 C120,640 330,520 520,380 C640,290 760,180 860,210 C980,246 990,410 870,440 C750,470 690,330 800,270 C930,200 1120,300 1250,380 C1330,430 1400,445 1470,440";
+        ["trail", "trailmask", "route"].forEach((id) => document.getElementById(id).setAttribute("d", D));
+        const tl = gsap.timeline({ paused: true });
+        const FLY = 2.6;
+        // target tile drops in first, its icon draws
+        tl.fromTo("#target", { y: -700, rotation: 12 }, { y: 0, rotation: 0, duration: 0.6, ease: "back.out(1.3)" }, 0.05);
+        tl.fromTo("#target .ln", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.6, ease: "power2.inOut" }, 0.35);
+        // the plane flies the route; the dotted trail is revealed behind it by a mask drawn in step
+        tl.fromTo("#plane", { motionPath: { path: "#route", align: "#route", alignOrigin: [0.5, 0.5], autoRotate: true, start: 0, end: 0 } },
+          { motionPath: { path: "#route", align: "#route", alignOrigin: [0.5, 0.5], autoRotate: true, start: 0, end: 1 }, duration: FLY, ease: "power1.inOut" }, 0.4);
+        tl.fromTo("#trailmask", { drawSVG: "0%" }, { drawSVG: "100%", duration: FLY, ease: "power1.inOut" }, 0.4);
+        // landing: plane shrinks into the tile, tile jolts, rings go out, check pops
+        const TL = 0.4 + FLY;
+        tl.to("#plane", { scale: 0, duration: 0.25, ease: "power2.in" }, TL - 0.2);
+        tl.to("#target", { keyframes: [{ x: 18, scaleX: 0.92, duration: 0.08, ease: "power2.out" }, { x: 0, scaleX: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, TL);
+        ["#ring1", "#ring2"].forEach((r, k) => tl.fromTo(r, { scale: 1, opacity: 1 }, { scale: 34, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, TL + k * 0.18));
+        tl.fromTo("#chk", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.4)" }, TL + 0.15);
+        tl.fromTo("#cp", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.3, ease: "power2.out" }, TL + 0.4);
+        // trail erases from its start, tile leaves
+        tl.to("#trailmask", { drawSVG: "100% 100%", duration: 0.9, ease: "power2.inOut" }, TL + 0.5);
+        tl.to("#target", { y: -800, rotation: -10, duration: 0.5, ease: "back.in(1.4)" }, TL + 2.0);
+        tl.set({}, {}, TL + 2.6);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

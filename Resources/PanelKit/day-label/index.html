@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"title","type":"string","label":"Label text (the big line)","default":"DAY 3"},{"id":"kicker","type":"string","label":"Small line above it (leave empty for one line)","default":""},{"id":"side","type":"enum","label":"Corner","default":"left","options":[{"value":"left","label":"Top left"},{"value":"right","label":"Top right"}]},{"id":"hold","type":"number","label":"Seconds the label stays after it lands","default":2.35,"min":0.5,"max":600,"step":0.05,"unit":"s"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Day Label</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      /* The corner badge of Chris's build vlog (render_cut.py fn_badge): navy panel at 88 %, gold edge, gold live dot.
+         Its outer corner sits on the title-safe line: 5 % of the frame in from the side, 5 % down from the top. */
+      #badge { position: absolute; top: 54px; height: 100px; padding: 12px 66px 0 22px; background: rgba(11, 30, 58, 0.88); white-space: nowrap; }
+      #badge.solo { height: 76px; padding-top: 15px; }
+      #edge { position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #fcbc04; }
+      #kicker { display: block; margin-left: 2px; font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: 3px; color: #a9c4e6; }
+      #title { display: block; font-size: 46px; line-height: 46px; font-weight: 800; color: #ffffff; }
+      #dot { position: absolute; right: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: #fcbc04; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="badge"><div id="edge"></div><span id="kicker"></span><span id="title">DAY 3</span><div id="dot"></div></div>
+      </div>
+    </div>
+    <script>
+      // FX-READ E7: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const V = window.__hyperframes?.getVariables?.() || {};
+      const num = (v, lo, hi, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+      const badge = document.getElementById('badge');
+      const kicker = String(V.kicker ?? '').trim();
+      document.getElementById('title').textContent = String(V.title ?? 'DAY 3');
+      document.getElementById('kicker').textContent = kicker;
+      if (!kicker) { document.getElementById('kicker').style.display = 'none'; badge.classList.add('solo'); }
+      const RIGHT = V.side === 'right';
+      const MARGIN = 0.05 * EB_LIBRARY.W;   // title-safe: 5 % of the frame width, in stage px
+      if (RIGHT) badge.style.right = MARGIN + 'px'; else badge.style.left = MARGIN + 'px';
+      window.__dayLabel = { hold: num(V.hold, 0.5, 600, 2.35), right: RIGHT };
+    </script>
+    <script>
+      document.fonts.ready.then(() => {
+        // Fit once after fonts load. Computed CSS width is in stage px, independent of the spring transform.
+        const room = EB_LIBRARY.W - 2 * MARGIN;
+        const width = () => parseFloat(getComputedStyle(badge).width);
+        if (width() > room) {
+          const fitRoom = room - 1 / EB_LIBRARY.s; // One output pixel for the encoded panel edge.
+          const title = document.getElementById('title'), small = document.getElementById('kicker');
+          const size = ratio => { title.style.fontSize = (46 * ratio) + 'px'; small.style.fontSize = (18 * ratio) + 'px'; };
+          let lo = 0.6, hi = 1;
+          size(lo);
+          // Fixed padding and kicker tracking stay intact; fit the actual wider line, including either line's text.
+          if (width() <= fitRoom) {
+            for (let i = 0; i < 12; i++) {
+              const mid = (lo + hi) / 2;
+              size(mid);
+              if (width() <= fitRoom) lo = mid; else hi = mid;
+            }
+            size(lo);
+          }
+        }
+      });
+      (() => {
+        const { hold, right } = window.__dayLabel;
+        const IN = 0.35, OUT = 0.3, T = IN + hold + OUT;
+        const tl = gsap.timeline({ paused: true });
+        const badge = document.getElementById('badge'), dot = document.getElementById('dot');
+        // lands with a spring from 1.8x, pinned on its outer corner (the corner on the title-safe line never moves)
+        tl.fromTo(badge, { scale: 1.8, transformOrigin: right ? '100% 0%' : '0% 0%' }, { scale: 1, duration: IN, ease: 'back.out(1.6)' }, 0);
+        tl.fromTo(badge, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: 'none' }, 0);
+        // the live dot breathes once a second for the whole life of the label
+        tl.fromTo(dot, { scale: 1 }, { scale: 0.5, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: Math.max(0, Math.floor(T / 0.5) - 1) }, 0);
+        // leaves the way the vlog's badge did: lifts 24 px toward the top edge as it goes
+        tl.to(badge, { y: -24, opacity: 0, duration: OUT, ease: 'power1.in' }, IN + hold);
+        tl.set({}, {}, T);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

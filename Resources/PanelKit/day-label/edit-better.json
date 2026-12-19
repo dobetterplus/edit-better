@@ -1,0 +1,8 @@
+{
+  "purpose": "title",
+  "lengthKnob": "hold",
+  "lengthMode": "add",
+  "minSeconds": 0.5,
+  "maxSeconds": 600,
+  "description": "A small DAY / HOUR corner label, the build-vlog badge: lands in a top corner inside title safe, holds, lifts away."
+}

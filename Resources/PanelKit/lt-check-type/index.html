@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Enrollment,","default":"Enrollment,"},{"id":"copy2","type":"string","label":"Text: done.","default":"done."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Check and Type</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <script src="vendor/lottie_svg.min.js"></script>
+    <script src="assets/lottie-data.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #tile { position: absolute; left: 180px; top: 250px; width: 320px; height: 320px; background: #08488f; z-index: 2; }
+      #tile::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: #fcbc04; }
+      #lot { position: absolute; left: 20px; top: 20px; width: 280px; height: 280px; }
+      #win { position: absolute; left: 500px; top: 230px; width: 1340px; height: 380px; overflow: hidden; z-index: 1; }
+      .ln { position: absolute; left: 50px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; will-change: transform; text-shadow: 0 8px 40px rgba(4, 11, 24, 0.45); }
+      #a { top: 40px; font-size: 150px; color: #fff; }
+      #b { top: 200px; font-size: 150px; color: #fcbc04; }
+      #b .c { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="win"><div class="ln" id="a" data-library-copy="copy1">Enrollment,</div><div class="ln" id="b" data-library-copy="copy2">done.</div></div>
+        <div id="tile"><div id="lot"></div></div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        // Lottie: LottieFiles "Success checkmark 02" by Erica Laycock (Lottie Simple License), recolored to DoBetter with
+        // tools/lottie-prep.py and delayed 1.0 s inside the file (every Lottie plays against composition time). Cleared for client use 10/10, see MANIFEST.md.
+        window.__hfLottie = window.__hfLottie || [];
+        const anim = lottie.loadAnimation({ container: document.getElementById("lot"), renderer: "svg", loop: false, autoplay: false, animationData: JSON.parse(JSON.stringify(window.__ebLottieData["assets/lottie/check-db-late.json"])) });
+        window.__hfLottie.push(anim);
+        const sb = SplitText.create("#b", { type: "chars", charsClass: "c" });
+        const tl = gsap.timeline({ paused: true });
+        // tile slams in from past the left edge, overshoots, settles
+        tl.fromTo("#tile", { x: -800, rotation: -12 }, { x: 0, rotation: 0, duration: 0.7, ease: "back.out(1.3)" }, 0.1);
+        tl.to("#tile", { keyframes: [{ scaleX: 0.9, scaleY: 1.08, duration: 0.08 }, { scaleX: 1, scaleY: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }], transformOrigin: "0% 50%" }, 0.72);
+        // the check (Lottie) plays 1.0 to 2.4 s; the tile thumps as it completes
+        tl.to("#tile", { keyframes: [{ scale: 1.07, duration: 0.1, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.35)" }], transformOrigin: "50% 50%" }, 1.75);
+        // type slides out from behind the tile
+        tl.fromTo("#a", { x: -1300 }, { x: 0, duration: 0.75, ease: "expo.out" }, 1.85);
+        tl.fromTo(sb.chars, { x: -700, rotation: -20 }, { x: 0, rotation: 0, duration: 0.7, ease: "expo.out", stagger: 0.05 }, 2.1);
+        tl.fromTo("#b", { scale: 1 }, { scale: 1.06, duration: 0.14, ease: "power2.out", yoyo: true, repeat: 1, transformOrigin: "0% 60%" }, 2.75);
+        // exit: type pulls back behind the tile, the tile leaves past the left edge
+        tl.to(sb.chars, { x: -700, duration: 0.4, ease: "expo.in", stagger: { each: 0.03, from: "end" } }, 4.5);
+        tl.to("#a", { x: -1300, duration: 0.5, ease: "expo.in" }, 4.6);
+        tl.to("#tile", { x: -900, rotation: -10, duration: 0.5, ease: "back.in(1.4)" }, 5.0);
+        tl.set({}, {}, 5.6);
+        window.__timelines = window.__timelines || {};
+        const animations=window.__hfLottie || [];
+        const seekLottie=()=>animations.filter(a=>a.isLoaded).forEach(a=>a.goToAndStop(a.loop ? (tl.time()*a.frameRate)%a.totalFrames : Math.min(Math.max(0,a.totalFrames-1),tl.time()*a.frameRate),true));
+        tl.eventCallback('onUpdate',seekLottie);
+        window.__timelines["main"]=tl;
+        Promise.all(animations.map(a=>a.isLoaded?Promise.resolve():new Promise((resolve,reject)=>{
+          a.addEventListener('DOMLoaded',resolve);a.addEventListener('data_failed',()=>reject(Error('Animation missing')));
+        }))).then(seekLottie);
+      })();
+    </script>
+  </body>
+</html>

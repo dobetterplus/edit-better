@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Orbiting Icons</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #track { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+      #track ellipse { fill: none; stroke: rgba(156, 199, 255, 0.55); stroke-width: 3; stroke-dasharray: 2 14; stroke-linecap: round; }
+      #core { position: absolute; left: 820px; top: 270px; width: 280px; height: 280px; z-index: 50; overflow: visible; }
+      .sat { position: absolute; left: 0; top: 0; width: 132px; height: 132px; margin: -66px 0 0 -66px; will-change: transform; }
+      .sat .bg { position: absolute; inset: 0; background: #08488f; border: 4px solid #1666ba; }
+      .sat svg { position: absolute; left: 30px; top: 30px; width: 72px; height: 72px; overflow: visible; }
+      .sat .ln { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="track"><ellipse id="ell" cx="960" cy="410" rx="560" ry="170" /></svg>
+        <div id="sats"></div>
+        <svg id="core" viewBox="-70 -70 140 140">
+          <circle id="disc" r="66" fill="#08488f" />
+          <circle id="halo" r="66" fill="none" stroke="#fcbc04" stroke-width="4" />
+          <path id="plus" fill="#fcbc04" d="M-15.5-50H15.5V-15.5H50V15.5H15.5V50H-15.5V15.5H-50V-15.5H-15.5Z" transform="scale(0.72)" />
+        </svg>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(DrawSVGPlugin);
+        // lucide-static 1.48.0, ISC License, Lucide Icons and Contributors (mail, calendar, file-check, users, shield-check, chart-line)
+        const ICONS = [
+          "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>",
+          "<path d=\"M8 2v3\"/><path d=\"M16 2v3\"/><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 9h18\"/>",
+          "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"m9 15 2 2 4-4\"/>",
+          "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+          "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/>",
+          "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"m19 9-5 5-4-4-3 3\"/>",
+        ];
+        const CX = 960, CY = 410, RX = 560, RY = 170, N = ICONS.length;
+        const holder = document.getElementById("sats");
+        const sats = ICONS.map((svg) => {
+          const s = document.createElement("div"); s.className = "sat";
+          s.innerHTML = `<div class="bg"></div><svg viewBox="0 0 24 24">${svg}</svg>`;
+          s.querySelectorAll("svg > *").forEach((e) => e.classList.add("ln"));
+          holder.appendChild(s); return s;
+        });
+        // orbit state lives in one proxy; every frame is a pure function of it (seek-safe)
+        const orb = { angle: -90, radius: 0, tilt: 1 };
+        function place() {
+          sats.forEach((s, i) => {
+            const a = (orb.angle + (i * 360) / N) * Math.PI / 180;
+            const depth = Math.sin(a);                     // -1 back .. 1 front
+            const x = CX + Math.cos(a) * RX * orb.radius, y = CY + depth * RY * orb.radius * orb.tilt;
+            const sc = (0.78 + 0.3 * (depth + 1) / 2) * (0.35 + 0.65 * Math.min(1, orb.radius * 1.4));
+            gsap.set(s, { x, y, scale: sc, zIndex: depth > 0 ? 60 : 10, opacity: Math.min(1, orb.radius * 3) });
+          });
+        }
+        const tl = gsap.timeline({ paused: true });
+        // the core: disc pops, plus spins in, halo draws
+        tl.fromTo("#disc", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 0.05);
+        tl.fromTo("#plus", { scale: 0, rotation: -180, transformOrigin: "50% 50%" }, { scale: 0.72, rotation: 0, duration: 0.8, ease: "back.out(1.6)" }, 0.15);
+        tl.fromTo("#halo", { drawSVG: "0%", rotation: -90, transformOrigin: "50% 50%" }, { drawSVG: "100%", rotation: -90, duration: 0.7, ease: "power2.inOut" }, 0.3);
+        tl.fromTo("#ell", { drawSVG: "50% 50%" }, { drawSVG: "0% 100%", duration: 0.9, ease: "power2.inOut" }, 0.6);
+        // satellites burst out of the core onto the track and orbit (fast at first, settling into a cruise)
+        tl.fromTo(orb, { radius: 0 }, { radius: 1, duration: 1.0, ease: "back.out(1.3)", onUpdate: place }, 0.75);
+        tl.fromTo(orb, { angle: -90 }, { angle: 270, duration: 4.0, ease: "power2.out", onUpdate: place }, 0.75);
+        sats.forEach((s, i) => tl.fromTo(s.querySelectorAll(".ln"), { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.6, ease: "power2.out", stagger: 0.05 }, 0.9 + i * 0.06));
+        // core heartbeat while they orbit
+        tl.to("#core", { keyframes: [{ scale: 1.08, duration: 0.15, ease: "power2.out" }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, 1.8);
+        tl.to("#core", { keyframes: [{ scale: 1.08, duration: 0.15, ease: "power2.out" }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.4)" }] }, 3.0);
+        // collapse: everything is pulled back into the plus, which flashes and leaves
+        tl.to(orb, { radius: 0, duration: 0.55, ease: "back.in(1.5)", onUpdate: place }, 4.75);
+        tl.to("#ell", { drawSVG: "50% 50%", duration: 0.45, ease: "power2.in" }, 4.75);
+        tl.to("#core", { scale: 1.2, duration: 0.15, ease: "power2.out" }, 5.28);
+        tl.to("#core", { scale: 0, rotation: 90, duration: 0.4, ease: "back.in(2)" }, 5.43);
+        tl.set({}, {}, 5.9);
+        place();
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

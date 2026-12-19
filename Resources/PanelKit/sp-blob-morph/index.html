@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Morphing Blob</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/MorphSVGPlugin.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #art { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <svg id="art" viewBox="0 0 1920 1080">
+          <g id="grp" transform="translate(1380 410)">
+            <path id="b0" fill="#08488f" />
+            <path id="b1" fill="#1666ba" />
+            <path id="b2" fill="#fcbc04" />
+          </g>
+        </svg>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(MorphSVGPlugin);
+        // deterministic organic blobs: 9 control points on a wobbling circle, smoothed (Catmull-Rom -> cubic)
+        const hash = (a, b) => { let h = Math.imul(a * 73856093 ^ b * 19349663, 2654435761) >>> 0; h ^= h >>> 13; return (h % 10000) / 10000; };
+        function blob(R, seed, wob = 0.24) {
+          const n = 9, p = [];
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2, r = R * (1 - wob / 2 + wob * hash(seed, i));
+            p.push([Math.cos(a) * r, Math.sin(a) * r]);
+          }
+          let d = `M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+          for (let i = 0; i < n; i++) {
+            const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+            const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+            d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+          }
+          return d + "Z";
+        }
+        // the DoBetter "+" at a given size, centred on (ox, oy)
+        const plus = (s, ox = 0, oy = 0) => {
+          const k = s / 100, a = 15.5 * k, b = 50 * k, f = (x, y) => `${(x + ox).toFixed(1)},${(y + oy).toFixed(1)}`;
+          return `M${f(-a, -b)}L${f(a, -b)}L${f(a, -a)}L${f(b, -a)}L${f(b, a)}L${f(a, a)}L${f(a, b)}L${f(-a, b)}L${f(-a, a)}L${f(-b, a)}L${f(-b, -a)}L${f(-a, -a)}Z`;
+        };
+        const R = [270, 205, 130];
+        const SH = R.map((r, k) => [blob(r, 11 + k), blob(r, 31 + k, 0.32), blob(r, 57 + k, 0.28), blob(r, 83 + k, 0.3)]);
+        const els = [0, 1, 2].map((k) => document.getElementById("b" + k));
+        els.forEach((e, k) => e.setAttribute("d", SH[k][0]));
+        const tl = gsap.timeline({ paused: true });
+        // in: blobs swell up from nothing, back to front, wobbling
+        els.forEach((e, k) => tl.fromTo(e, { scale: 0, rotation: -60 + k * 30, svgOrigin: "0 0" }, { scale: 1, rotation: 0, duration: 0.9, ease: "elastic.out(1, 0.55)" }, 0.05 + k * 0.12));
+        // breathe: each layer morphs through its own shapes on a slightly different beat
+        els.forEach((e, k) => {
+          [1, 2, 3].forEach((s, j) => tl.to(e, { morphSVG: { shape: SH[k][s], type: "rotational", map: "complexity" }, duration: 0.75 + k * 0.08, ease: "sine.inOut" }, 0.7 + j * (0.75 + k * 0.08)));
+          tl.fromTo(e, { rotation: 0 }, { rotation: k % 2 ? -40 : 40, duration: 2.3, ease: "sine.inOut", immediateRender: false }, 0.95);
+        });
+        // resolve: each blob snaps into a "+", stacked with a diagonal offset so it reads as one dimensional plus
+        const TP = 3.25;
+        const P = [plus(470, 30, 30), plus(470, 15, 15), plus(470, 0, 0)];
+        els.forEach((e, k) => {
+          tl.to(e, { morphSVG: { shape: P[k], type: "linear", map: "position" }, rotation: 0, duration: 0.6, ease: "expo.inOut" }, TP + k * 0.06);
+        });
+        tl.to("#grp", { keyframes: [{ scale: 0.92, duration: 0.15, ease: "power2.in" }, { scale: 1.05, duration: 0.2, ease: "power2.out" }, { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" }], svgOrigin: "1380 410" }, TP + 0.5);
+        // exit: the plus stack spins a quarter turn and shrinks to nothing
+        tl.to(els, { scale: 0, rotation: 90, duration: 0.5, ease: "back.in(1.8)", stagger: 0.06 }, 5.1);
+        tl.set({}, {}, 5.8);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"x","type":"number","label":"Centre of the spot to point at, percent of frame width from the left","default":46,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"y","type":"number","label":"Centre of the spot, percent of frame height from the top (the brackets stay above the caption zone while captionSafe is on)","default":38,"min":0,"max":100,"step":0.1,"unit":"%"},{"id":"width","type":"number","label":"Width of the spot, px (the corners sit just outside it)","default":340,"min":20,"max":1800,"step":1,"unit":"px"},{"id":"height","type":"number","label":"Height of the spot, px","default":420,"min":20,"max":800,"step":1,"unit":"px"},{"id":"color","type":"color","label":"Corner color","default":"#fcbc04"},{"id":"thickness","type":"number","label":"Line thickness, px (Trailer B: 8)","default":8,"min":2,"max":30,"step":1,"unit":"px"},{"id":"corner","type":"number","label":"Corner arm length, px (Trailer B: 34)","default":34,"min":8,"max":200,"step":1,"unit":"px"},{"id":"pulses","type":"number","label":"How many times the corners pulse after landing (Trailer B: 2)","default":2,"min":0,"max":10,"step":1},{"id":"hold","type":"number","label":"Seconds the corners stay after the pulses","default":1.5,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Pop back out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Focus Brackets</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #brk { position: absolute; opacity: 0; }
+      #brk i { position: absolute; border-style: solid; border-width: 0; display: block; }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="brk"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Focus Brackets (Trailer B, montage.html, lifted) =================
+      // Styling lines 20-25: four square gold corners, 34 px arms, 8 px lines, sitting 12 px outside the spot.
+      // Motion lines 95-96: pop in from 1.6x with the opacity on the same back.out(2.5) over 0.35 s, then from
+      // 0.4 s pulse to 1.06x and back on sine.inOut, 0.3 s each way (B: repeat 3 with yoyo = two pulses).
+      // B cut the brackets with the shot, so the exit is the one added move: the pop in reverse (power3.in, 0.3 s).
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const CAPTION_TOP = 842;   // bottom 22% of frame (y > 842) stays clear for burned-in captions
+      const EDGE = 24;
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const color = (v, d) => { let c = String(v == null ? "" : v).trim(); if (/^[0-9a-f]{3,8}$/i.test(c)) c = "#" + c; return /^#[0-9a-f]{3,8}$|^(rgb|hsl)a?\(/i.test(c) ? c : d; };
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+      // ---------- knobs ----------
+      const TK = num(V.thickness, 2, 30, 8);
+      const ARM = Math.max(num(V.corner, 8, 200, 34), TK * 2);
+      const OUT = TK * 1.5;                                // B: 12 px outside the spot at 8 px lines
+      const COLOR = color(V.color, "#fcbc04");
+      const PULSES = Math.round(num(V.pulses, 0, 10, 2));
+      const HOLD = num(V.hold, 0, 600, 1.5);
+      const EXIT = bool(V.exit, true);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      const BOTTOM = CAPTION_SAFE ? CAPTION_TOP - 8 : FH - EDGE;   // lowest point the piece may reach
+      // the spot, kept so its corners (at the 1.06x pulse) clear the frame edges and the caption zone
+      const PULSE = 1.06;
+      const maxHalfW = (FW / 2 - EDGE) / PULSE - OUT, maxHalfH = ((BOTTOM - EDGE) / 2) / PULSE - OUT;
+      const HW = Math.min(num(V.width, 20, 1800, 340) / 2, maxHalfW), HH = Math.min(num(V.height, 20, 800, 420) / 2, maxHalfH);
+      const EW = (HW + OUT) * PULSE, EH = (HH + OUT) * PULSE; // half extents at the pulse peak
+      const CX = clamp(num(V.x, 0, 100, 46) / 100 * FW, EDGE + EW, FW - EDGE - EW);
+      const CY = clamp(num(V.y, 0, 100, 38) / 100 * FH, EDGE + EH, BOTTOM - EH);
+      // B pops in from 1.6x; near an edge or the caption line that start size comes down so nothing crosses it
+      const ES = Math.max(1.06, Math.min(1.6,
+        (CX - EDGE) / (HW + OUT), (FW - EDGE - CX) / (HW + OUT), (CY - EDGE) / (HH + OUT), (BOTTOM - CY) / (HH + OUT)));
+
+      const brk = document.getElementById("brk");
+      Object.assign(brk.style, { left: (CX - HW) + "px", top: (CY - HH) + "px", width: 2 * HW + "px", height: 2 * HH + "px" });
+      const corners = brk.querySelectorAll("i");
+      const pos = [{ left: -OUT, top: -OUT, L: 1, T: 1 }, { right: -OUT, top: -OUT, R: 1, T: 1 }, { left: -OUT, bottom: -OUT, L: 1, B: 1 }, { right: -OUT, bottom: -OUT, R: 1, B: 1 }];
+      corners.forEach((c, i) => {
+        const p = pos[i];
+        Object.assign(c.style, { width: ARM + "px", height: ARM + "px", borderColor: COLOR });
+        for (const side of ["left", "right", "top", "bottom"]) if (p[side] !== undefined) c.style[side] = p[side] + "px";
+        if (p.L) c.style.borderLeftWidth = TK + "px"; if (p.R) c.style.borderRightWidth = TK + "px";
+        if (p.T) c.style.borderTopWidth = TK + "px"; if (p.B) c.style.borderBottomWidth = TK + "px";
+      });
+
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo(brk, { scale: ES, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2.5)" }, 0);
+      let tEnd = 0.4;
+      if (PULSES > 0) {
+        tl.fromTo(brk, { scale: 1 }, { scale: PULSE, duration: 0.3, yoyo: true, repeat: PULSES * 2 - 1, ease: "sine.inOut", immediateRender: false }, 0.4);
+        tEnd = 0.4 + PULSES * 0.6;
+      }
+      const T_EXIT = tEnd + HOLD;
+      if (EXIT) tl.fromTo(brk, { scale: 1, opacity: 1 }, { scale: ES, opacity: 0, duration: 0.3, ease: "power3.in", immediateRender: false }, T_EXIT);
+      tl.set({}, {}, EXIT ? T_EXIT + 0.3 + 1 / 30 : T_EXIT);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

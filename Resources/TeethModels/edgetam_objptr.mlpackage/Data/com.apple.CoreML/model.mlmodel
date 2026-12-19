@@ -1,0 +1,206 @@
+ç
+
+token*	
+Ä†ÄR
+ptr*	
+Ä†Ä¢ﬂ¢:
+,com.github.apple.coremltools.conversion_date
+2026-10-19¢:
++com.github.apple.coremltools.source_dialectTorchScript¢+
+$com.github.apple.coremltools.version9.0¢4
+#com.github.apple.coremltools.sourcetorch==2.14.1≤¬‘
+mainÀ
+
+token
+
+
+ÄCoreML7°
+CoreML7ïptrå
+const 
+p_layers_0_bias
+
+Ä*%
+name
+
+"
+p_layers_0_bias*:
+val3
+
+Ä*"
+@model_path/weights/weight.bin@ü
+const)
+p_layers_0_weight
+
+Ä
+Ä*'
+name
+
+"
+p_layers_0_weight*B
+val;
+
+Ä
+Ä*#
+@model_path/weights/weight.binÄ	é
+const 
+p_layers_1_bias
+
+Ä*%
+name
+
+"
+p_layers_1_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿â†
+const)
+p_layers_1_weight
+
+Ä
+Ä*'
+name
+
+"
+p_layers_1_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄíé
+const 
+p_layers_2_bias
+
+Ä*%
+name
+
+"
+p_layers_2_bias*<
+val5
+
+Ä*$
+@model_path/weights/weight.bin¿í †
+const)
+p_layers_2_weight
+
+Ä
+Ä*'
+name
+
+"
+p_layers_2_weight*C
+val<
+
+Ä
+Ä*$
+@model_path/weights/weight.binÄõ ñ
+linear
+weight
+
+p_layers_0_weight
+x	
+
+token
+bias
+
+p_layers_0_bias
+input_1
+
+
+Ä*
+name
+
+"
+
+linear_0W
+relu
+x
+	
+input_1
+input_3
+
+
+Ä*
+name
+
+"	
+input_3ò
+linear
+weight
+
+p_layers_1_weight
+x
+	
+input_3
+bias
+
+p_layers_1_bias
+input_5
+
+
+Ä*
+name
+
+"
+
+linear_1S
+relu
+x
+	
+input_5
+input
+
+
+Ä*
+name
+
+	"
+inputí
+linear
+weight
+
+p_layers_2_weight
+x	
+
+input
+bias
+
+p_layers_2_bias
+ptr
+
+
+Ä*
+name
+
+"
+
+linear_2"Ê
+	buildInfoÿ"
+
+
+≈"¬
+6
+!
+
+"
+coremltools-version
+	
+"
+9.0
+A
+)
+!
+"
+coremltools-component-torch
+
+
+"
+2.14.1
+E
+(
+ 
+"
+coremltools-source-dialect
+
+"
+TorchScript

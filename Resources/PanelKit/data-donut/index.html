@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"percent","type":"number","label":"Percentage","default":92,"min":0,"max":100,"step":1},{"id":"copy1","type":"string","label":"Text: Auto-filed","default":"Auto-filed"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Donut Chart</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/DrawSVGPlugin.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #wrap { position: absolute; left: 1150px; top: 120px; width: 600px; height: 600px; }
+      #dn { width: 600px; height: 600px; overflow: visible; }
+      #disc { fill: #040b18; }
+      #track { fill: none; stroke: #08488f; stroke-width: 54; }
+      #arc { fill: none; stroke: #fcbc04; stroke-width: 54; stroke-linecap: butt; }
+      #rest { fill: none; stroke: #1666ba; stroke-width: 54; stroke-linecap: butt; }
+      .tk { stroke: rgba(255, 255, 255, 0.5); stroke-width: 4; }
+      #tip { fill: #fff; }
+      #center { position: absolute; left: 0; top: 0; width: 600px; height: 600px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      #pct { font-size: 150px; font-weight: 800; letter-spacing: -0.05em; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+      #pct small { font-size: 0.5em; color: #fcbc04; margin-left: 6px; vertical-align: 0.6em; }
+      #lab { margin-top: 10px; font-size: 26px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #dbe7f5; overflow: hidden; }
+      #lab span { display: inline-block; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="wrap">
+          <svg id="dn" viewBox="-300 -300 600 600">
+            <circle id="disc" r="262" />
+            <g id="ticks"></g>
+            <circle id="track" r="200" transform="rotate(-90)" />
+            <circle id="rest" r="200" transform="rotate(-90)" />
+            <circle id="arc" r="200" transform="rotate(-90)" />
+            <circle id="tip" r="10" />
+          </svg>
+          <div id="center"><div id="pct"><span id="pn">0</span><small>%</small></div><div id="lab"><span data-library-copy="copy1">Auto-filed</span></div></div>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(DrawSVGPlugin);
+        const PCT = Number(EB_VALUES.percent??92);
+        const ticks = document.getElementById("ticks");
+        const tks = Array.from({ length: 60 }, (_, i) => {
+          const a = (i / 60) * Math.PI * 2 - Math.PI / 2, r1 = 240, r2 = i % 5 === 0 ? 256 : 248;
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("class", "tk"); l.setAttribute("x1", Math.cos(a) * r1); l.setAttribute("y1", Math.sin(a) * r1); l.setAttribute("x2", Math.cos(a) * r2); l.setAttribute("y2", Math.sin(a) * r2);
+          ticks.appendChild(l); return l;
+        });
+        const tip = document.getElementById("tip"), pn = document.getElementById("pn");
+        const st = { p: 0 };
+        const draw = () => {
+          const a = (st.p / 100) * Math.PI * 2 - Math.PI / 2;
+          gsap.set(tip, { attr: { cx: Math.cos(a) * 200, cy: Math.sin(a) * 200 } });
+          pn.textContent = Math.round(st.p);
+        };
+        const tl = gsap.timeline({ paused: true });
+        // the whole dial rolls in from past the right edge, spinning
+        tl.fromTo("#wrap", { x: 1000, rotation: 200 }, { x: 0, rotation: 0, duration: 0.85, ease: "expo.out" }, 0.05);
+        tl.fromTo("#track", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.8, ease: "power2.inOut" }, 0.2);
+        tl.fromTo(tks, { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: 0.008 }, 0.3);
+        // the gold arc fills to 92%, the tip rides its leading edge, the number counts with it
+        const T = 1.0, D = 1.8;
+        tl.fromTo("#arc", { drawSVG: "0%" }, { drawSVG: PCT + "%", duration: D, ease: "power3.inOut" }, T);
+        tl.fromTo(st, { p: 0 }, { p: PCT, duration: D, ease: "power3.inOut", onUpdate: draw }, T);
+        tl.fromTo(tip, { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.3, ease: "back.out(3)" }, T);
+        // the rest (8%) shows in blue so the gap reads as "what's left"
+        tl.fromTo("#rest", { drawSVG: "100% 100%" }, { drawSVG: PCT + "% 100%", duration: 0.5, ease: "power2.out" }, T + D - 0.1);
+        tl.to("#wrap", { keyframes: [{ scale: 1.05, duration: 0.14, ease: "power2.out" }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.35)" }] }, T + D);
+        tl.fromTo("#lab span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: "expo.out" }, T + D - 0.2);
+        tl.fromTo("#arc", { attr: { "stroke-width": 54 } }, { attr: { "stroke-width": 66 }, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, T + D);
+        // exit: spins back out past the right edge
+        tl.to("#wrap", { x: 1000, rotation: -200, duration: 0.6, ease: "expo.in" }, 4.7);
+        tl.set({}, {}, 5.4);
+        draw();
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+Face models shipped with Edit Better. Packaged 2026-10-19; these credits were reworded 2026-12-19.
+
+1. EasyPortrait SegFormer-B0 "fp" 1024 (face parsing; teeth = class 7)
+   Source: github.com/hukenovs/easyportrait (paper arXiv:2304.13509, Kapitanov et al.), ONNX segformer_b0_fp_1024.onnx,
+   converted ONNX -> onnx2torch -> Core ML fp32.
+   Licence: EasyPortrait public licence, a reworking of CC BY-SA 4.0 (EasyPortrait-LICENSE-en_us.pdf, fetched 2026-10-19
+   from raw.githubusercontent.com/hukenovs/easyportrait/main/license/en_us.pdf). Attribution is required, and adaptations
+   that are distributed carry the same licence. These model files stay under that licence; Edit Better's MIT licence
+   does not cover them.
+
+2. EdgeTAM (on-device Track Anything, Meta), checkpoint edgetam.pt
+   Source: github.com/facebookresearch/EdgeTAM. Licence: Apache-2.0 (EdgeTAM-LICENSE). Changed from the original:
+   exported to Core ML fp32 in parts (image encoder, memory attention, mask decoder, memory encoder, spatial perceiver,
+   mask prompt and object-pointer MLP).

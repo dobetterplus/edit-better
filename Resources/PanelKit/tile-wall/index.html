@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"images","type":"string","label":"Pictures for the wall, separated by | (paths inside this template folder, e.g. assets/img/1.jpg; up to 12)","default":"assets/img/1-proposals.jpg|assets/img/2-enrollment.jpg|assets/img/3-sales-calls.jpg|assets/img/4-deal-rooms.jpg|assets/img/5-meetings.jpg|assets/img/6-landing-pages.jpg|assets/img/7-workflow-maps.jpg","placeholder":"assets/img/a.jpg|assets/img/b.jpg"},{"id":"side","type":"enum","label":"Side of frame","default":"right","options":[{"value":"right","label":"Right (Trailer A)"},{"value":"left","label":"Left"}]},{"id":"tilt","type":"number","label":"Tilt, degrees (Trailer A: 9.2; mirrors on the left side)","default":9.2,"min":0,"max":30,"step":0.1,"unit":"deg"},{"id":"speed","type":"number","label":"Scroll speed (1 = Trailer A: one column up at 95 px/s, the other down at 70 px/s)","default":1,"min":0,"max":5,"step":0.05},{"id":"dim","type":"boolean","label":"Dim the pictures like Trailer A (62% brightness, 80% color)","default":true},{"id":"hold","type":"number","label":"Seconds the wall stays after it slides in","default":4,"min":0,"max":600,"step":0.1,"unit":"s"},{"id":"exit","type":"boolean","label":"Slide back out at the end","default":true},{"id":"captionSafe","type":"boolean","label":"Keep the bottom 22% clear for burned-in captions (LinkedIn cuts: on; YouTube, no captions: off)","default":true}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Tile Wall</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #region { position: absolute; top: 0; height: 842px; width: 920px; overflow: hidden; }
+      #fadeB { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 120px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 120px), transparent 100%); }
+      #wall { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+      .tile { position: absolute; left: 0; top: 0; width: 560px; height: 315px; overflow: hidden; box-shadow: 14px 18px 0 0 rgba(2, 20, 45, 0.5); background: #08488f; }
+      .tile img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .dim .tile img { filter: brightness(0.62) saturate(0.8); }
+      /* Stage policy (K2): everything draws in #eb-stage, designW x 1080 stage px, scaled uniformly to the canvas.
+         Defaults are 16:9 1920 x 1080 (identity); the app sets --eb-w / --eb-h / --eb-s on #eb-stage. */
+      #eb-stage { position: absolute; left: 0; top: 0; width: var(--eb-w, 1920px); height: var(--eb-h, 1080px); transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage">
+        <div id="region"><div id="fadeB"><div id="wall" data-layout-allow-overflow></div></div></div>
+      </div>
+    </div>
+    <script>
+      (() => {
+      // ================= Tilted Scrolling Tile Wall (Trailer A v6, 51.0-55.0 s, lifted) =================
+      // edits/channel-trailer-ab/from-scratch/index.html, drawEnd lines 543-569:
+      //   region x >= 1000; wall centred at (1480, 540), turned -0.16 rad; tiles 560 x 315, 34 px apart, hard
+      //   shadow 14/18 px at rgba(2,20,45,0.5); two columns (left one 20 px further left, right one 160 px lower),
+      //   the left column scrolling up at 95 px/s, the right one down at 70 px/s, picture k = (j + 3 * column) mod n;
+      //   pictures at brightness 0.62 / saturation 0.8; slides in with spring(lt - 0.15, 90, 16).
+      //   Its inner edge melted into the navy over 330 px (alpha 1 -> 0.9 -> 0); on a see-through layer that becomes
+      //   the wall fading out over the same 330 px.
+      // Changes a transparent template needs: the region stops at the caption line (y 842) with a 120 px fade so the
+      // bottom 22% stays clear (captionSafe off = full height, as in the trailer); the slide-in starts 1150 px out instead of 900 so no sliver shows on the first frame
+      // (the trailer hid that sliver under its + wipe); the exit slides back out the same way (power3.in, 0.5 s).
+      const EB = window.__eb || { W: 1920, H: 1080, s: 1, canvasW: 1920, canvasH: 1080 }; // stage size, set by the app (VENDOR.md "Stage contract")
+      const FW = EB.W, FH = EB.H;   // stage units: FH is always 1080, FW = 1080 x canvas aspect (1920 at 16:9)
+      const HF = window.__hyperframes || {};
+      const V = (typeof HF.getVariables === "function" ? HF.getVariables() : null) || {};
+      const num = (v, lo, hi, d) => { const x = parseFloat(v); return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; };
+      const bool = (v, d) => (v === undefined || v === null || v === "") ? d : (typeof v === "string" ? !/^(false|0|off|no)$/i.test(v.trim()) : !!v);
+      const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+      const easeIn3 = (u) => u * u * u;
+      function spring(t, k = 170, c = 26) {           // Trailer A's step response 0 -> 1, mass 1
+        if (t <= 0) return 0;
+        const w0 = Math.sqrt(k), z = c / (2 * w0);
+        if (z < 1) { const wd = w0 * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)); }
+        return 1 - Math.exp(-w0 * t) * (1 + w0 * t);
+      }
+      const DEFAULT_IMAGES = ["assets/img/1-proposals.jpg", "assets/img/2-enrollment.jpg", "assets/img/3-sales-calls.jpg", "assets/img/4-deal-rooms.jpg", "assets/img/5-meetings.jpg", "assets/img/6-landing-pages.jpg", "assets/img/7-workflow-maps.jpg"];
+      function parseList(v) {
+        let a = null;
+        if (Array.isArray(v)) a = v;
+        else {
+          const s = String(v == null ? "" : v).trim();
+          if (s.startsWith("[")) { try { const j = JSON.parse(s); if (Array.isArray(j)) a = j; } catch (e) {} }
+          if (!a) a = s.split(/\s*(?:\||\n)\s*/);
+        }
+        a = a.map((x) => String(x && x.url ? x.url : x).trim()).filter(Boolean).slice(0, 12);
+        return a.length ? a : DEFAULT_IMAGES;
+      }
+
+      // ---------- knobs ----------
+      const IMGS = parseList(V.images);
+      const N = IMGS.length;
+      const RIGHT = String(V.side || "right").toLowerCase() !== "left";
+      const SGN = RIGHT ? 1 : -1;                          // left side = the trailer's layout mirrored (pictures stay unflipped)
+      const TILT = num(V.tilt, 0, 30, 9.2) * Math.PI / 180 * -SGN;
+      const SPEED = num(V.speed, 0, 5, 1);
+      const DIM = bool(V.dim, true);
+      const HOLD = num(V.hold, 0, 600, 4);
+      const EXIT = bool(V.exit, true);
+      const CAPTION_SAFE = bool(V.captionSafe, true);
+      if (!CAPTION_SAFE) {                                 // full height, as in the trailer: no stop at the caption line
+        document.getElementById("region").style.height = FH + "px";
+        const fb = document.getElementById("fadeB"); fb.style.webkitMaskImage = fb.style.maskImage = "none";
+      }
+
+      // ---------- geometry (trailer numbers, in frame pixels) ----------
+      const TW = 560, TH = 315, GAP = 34, P = TH + GAP, PERIOD = N * P;
+      const OFF = 1150;                                    // slide distance (trailer: 900, see note above)
+      const region = document.getElementById("region");
+      region.style.left = (RIGHT ? FW - 920 : 0) + "px";   // the 920 px region hugs the outer frame edge
+      const inner = RIGHT ? "to right" : "to left";       // fade on the side that faces the frame centre
+      region.style.webkitMaskImage = region.style.maskImage = `linear-gradient(${inner}, transparent 0, rgba(0,0,0,0.1) 165px, #000 330px)`;
+      if (DIM) region.classList.add("dim");
+      const WX = RIGHT ? 480 : 440;                        // wall centre inside the region (frame x 1480, or 440 mirrored)
+      const wall = document.getElementById("wall");
+      const SPD = [95 * SPEED, -70 * SPEED];
+      const colX = (col) => { const x = (col - 1) * (TW + GAP) + (col ? 0 : -20); return RIGHT ? x : -x - TW; };
+      // every slot a picture can scroll through, built once; each keeps its picture and only moves
+      const tiles = [];
+      for (let col = 0; col < 2; col++) {
+        const offMax = Math.max(0, Math.sign(SPD[col])) * PERIOD, offMin = Math.min(0, Math.sign(SPD[col])) * PERIOD;
+        const lo = Math.floor((-760 - TH + 900 - col * 160 + offMin) / P) - 1;
+        const hi = Math.ceil((620 + 900 - col * 160 + offMax) / P) + 1;
+        for (let j = lo; j <= hi; j++) {
+          const k = ((j + col * 3) % N + N) % N;
+          const d = document.createElement("div"); d.className = "tile";
+          const im = document.createElement("img"); im.src = IMGS[k]; im.alt = ""; d.appendChild(im);
+          wall.appendChild(d);
+          tiles.push({ d, col, j });
+        }
+      }
+
+      const T_EXIT = 1.3 + HOLD, EXIT_DUR = 0.5;
+      const TOTAL = EXIT ? T_EXIT + EXIT_DUR + 1 / 30 : T_EXIT;
+      function draw(t) {
+        const wk = spring(t - 0.15, 90, 16);
+        let slide = (1 - wk) * OFF;
+        if (EXIT && t > T_EXIT) slide += OFF * easeIn3(clamp((t - T_EXIT) / EXIT_DUR, 0, 1));
+        wall.style.transform = `translate(${(WX + SGN * slide).toFixed(2)}px, ${FH / 2}px) rotate(${TILT.toFixed(5)}rad)`;
+        for (const T of tiles) {
+          const off = PERIOD > 0 ? (t * SPD[T.col]) % PERIOD : 0;
+          const y = T.j * P - off - 900 + T.col * 160;
+          T.d.style.transform = `translate(${colX(T.col)}px, ${y.toFixed(2)}px)`;
+        }
+      }
+
+      const tl = gsap.timeline({ paused: true });
+      const clock = { t: 0 };
+      tl.to(clock, { t: TOTAL, duration: TOTAL, ease: "none", onUpdate: () => draw(clock.t) }, 0);
+      draw(0);
+      window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

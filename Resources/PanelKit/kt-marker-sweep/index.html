@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"copy1","type":"string","label":"Text: Quotes in","default":"Quotes in"},{"id":"copy2","type":"string","label":"Text: hours,","default":"hours,"},{"id":"copy3","type":"string","label":"Text: weeks.","default":"weeks."},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Marker Sweep</title>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/SplitText.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-Bold.ttf"); font-weight: 700; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      #block { position: absolute; right: 170px; top: 170px; text-align: right; }
+      .ln { font-weight: 800; line-height: 1.08; letter-spacing: -0.035em; color: #fff; white-space: nowrap; text-shadow: 0 8px 40px rgba(4, 11, 24, 0.4); will-change: transform; }
+      #a { font-size: 150px; }
+      #b { font-size: 150px; }
+      #c { font-size: 84px; font-weight: 700; color: #dbe7f5; margin-top: 18px; }
+      .hl { position: relative; display: inline-block; padding: 0 18px; margin-right: -6px; }
+      .hl .mk { position: absolute; left: 0; right: 0; top: 16%; bottom: 6%; background: #fcbc04; transform-origin: 0 50%; }
+      .hl .tx { position: relative; text-shadow: none; }
+      .st { position: relative; display: inline-block; }
+      .st .bar { position: absolute; left: -6px; right: -6px; top: 52%; height: 10px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div id="block">
+          <div class="ln" id="a" data-library-copy="copy1">Quotes in</div>
+          <div class="ln" id="b"><span class="hl"><span class="mk"></span><span class="tx" id="hw" data-library-copy="copy2">hours,</span></span></div>
+          <div class="ln" id="c">not <span class="st"><span id="wk" data-library-copy="copy3">weeks.</span><span class="bar"></span></span></div>
+        </div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        gsap.registerPlugin(SplitText);
+        const tl = gsap.timeline({ paused: true });
+        const hw = SplitText.create("#hw", { type: "chars" });
+        gsap.set(".hl .mk", { skewX: -10, scaleX: 0 });
+        // lines whip in from past the right edge, each with a skew that snaps straight
+        ["#a", "#b", "#c"].forEach((s, i) => {
+          tl.fromTo(s, { x: 1500, skewX: -20 }, { x: 0, skewX: 0, duration: 0.75, ease: "expo.out" }, 0.1 + i * 0.16);
+        });
+        // the marker sweeps under "hours," and each letter flips to dark ink as the marker passes it
+        const T0 = 1.15, SWEEP = 0.6;
+        tl.fromTo(".hl .mk", { scaleX: 0, skewX: -10 }, { scaleX: 1, skewX: -10, duration: SWEEP, ease: "power2.inOut" }, T0);
+        const n = hw.chars.length;
+        hw.chars.forEach((ch, i) => {
+          tl.fromTo(ch, { color: "#ffffff" }, { color: "#040b18", duration: 0.08, ease: "none" }, T0 + SWEEP * (0.15 + 0.8 * (i / n)));
+        });
+        tl.fromTo("#b .hl", { rotation: 0 }, { rotation: -2, duration: 0.25, ease: "back.out(3)", transformOrigin: "100% 50%" }, T0 + SWEEP);
+        // "weeks." gets struck through and dims
+        tl.fromTo(".st .bar", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "expo.inOut" }, 2.1);
+        tl.fromTo("#wk", { opacity: 1 }, { opacity: 0.45, duration: 0.3, ease: "power1.out" }, 2.3);
+        // exit: marker retracts, lines whip back out to the right
+        tl.to(".hl .mk", { scaleX: 0, transformOrigin: "100% 50%", duration: 0.35, ease: "power2.in" }, 4.3);
+        hw.chars.forEach((ch, i) => tl.to(ch, { color: "#ffffff", duration: 0.06 }, 4.3 + 0.35 * (i / n)));
+        ["#c", "#b", "#a"].forEach((s, i) => {
+          tl.to(s, { x: 1500, skewX: 20, duration: 0.55, ease: "expo.in" }, 4.55 + i * 0.08);
+        });
+        tl.set({}, {}, 5.4);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

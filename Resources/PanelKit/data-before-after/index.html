@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"beforeDays","type":"number","label":"Before, in days","default":6,"min":0,"max":365,"step":1},{"id":"after","type":"string","label":"After","default":"4 hours"},{"id":"copy1","type":"string","label":"Text: Before","default":"Before"},{"id":"copy2","type":"string","label":"Text: With DoBetter","default":"With DoBetter"},{"id":"scale","type":"number","label":"Size","default":1,"min":0.25,"max":2,"step":0.05},{"id":"offsetY","type":"number","label":"Vertical position","default":0,"min":-540,"max":540,"step":5}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Before and After</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-ExtraBold.ttf"); font-weight: 800; }
+      @font-face { font-family: "Sora"; src: url("assets/fonts/Sora-SemiBold.ttf"); font-weight: 600; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "Sora", sans-serif; }
+      #eb-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; transform: scale(var(--eb-s, 1)); }
+      .row { position: absolute; left: 170px; }
+      #rA { top: 190px; } #rB { top: 430px; }
+      .lab { font-size: 34px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: #dbe7f5; margin-bottom: 14px; overflow: hidden; text-shadow: 0 4px 20px rgba(4, 11, 24, 0.6); }
+      .lab span { display: inline-block; }
+      .track { position: relative; height: 120px; }
+      .bar { position: absolute; left: 0; top: 0; height: 120px; transform-origin: 0 50%; }
+      #bA { width: 1300px; background: #08488f; }
+      #bA .hatch { position: absolute; inset: 0; background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 14px, rgba(255, 255, 255, 0) 14px 28px); }
+      #bB { width: 150px; background: #fcbc04; }
+      .val { position: absolute; top: 0; height: 120px; display: flex; align-items: center; font-size: 74px; font-weight: 800; letter-spacing: -0.03em; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 6px 30px rgba(4, 11, 24, 0.5); }
+      #vA { left: 40px; }
+      #vB { left: 186px; color: #fcbc04; }
+      #stamp { position: absolute; left: 1150px; top: 400px; padding: 10px 34px 16px; background: #fff; color: #040b18; font-size: 120px; font-weight: 800; letter-spacing: -0.05em; white-space: nowrap; }
+      #brk { position: absolute; left: 1480px; top: 250px; width: 0; height: 0; overflow: visible; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080">
+      <div id="eb-stage"><div id="library-content" style="position:absolute;width:1920px;height:1080px;transform-origin:50% 50%">
+        <div class="row" id="rA"><div class="lab"><span data-library-copy="copy1">Before</span></div><div class="track"><div class="bar" id="bA"><div class="hatch"></div></div><div class="val" id="vA">0 days</div></div></div>
+        <div class="row" id="rB"><div class="lab"><span data-library-copy="copy2">With DoBetter</span></div><div class="track"><div class="bar" id="bB"></div><div class="val" id="vB">4 hours</div></div></div>
+        <div id="stamp">−97%</div>
+      </div>
+    </div></div>
+    <script>
+      // GFX-2b: the same stage contract and variable path as every bundled title.
+      const EB_LIBRARY = window.__eb || {W:1920,H:1080,s:1};
+      const EB_VALUES = window.__hyperframes?.getVariables?.() || {};
+      const EB_CONTENT = document.getElementById('library-content');
+      EB_CONTENT.style.left = (EB_LIBRARY.W - 1920)/2 + 'px';
+      EB_CONTENT.style.transform = 'translateY('+(Number(EB_VALUES.offsetY)||0)+'px) scale('+(Number(EB_VALUES.scale)||1)+')';
+      document.querySelectorAll('[data-library-copy]').forEach(el => {
+        const value=EB_VALUES[el.dataset.libraryCopy]; if(value!==undefined) el.textContent=String(value);
+      });
+    </script>
+    <script>
+      (() => {
+        const tl = gsap.timeline({ paused: true });
+        const vA = document.getElementById("vA");
+        const c = { d: 0 },days=Number(EB_VALUES.beforeDays??6);
+        document.getElementById("vB").textContent=String(EB_VALUES.after??"4 hours");
+        tl.fromTo("#rA .lab span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "expo.out" }, 0.1);
+        // BEFORE: a slow, grinding bar, the day count ticks up one at a time
+        tl.fromTo("#bA", { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: "power1.inOut" }, 0.3);
+        tl.fromTo(c, { d: 0 }, { d: days, duration: 1.8, ease: "steps(6)", onUpdate: () => { vA.textContent = Math.min(days, Math.ceil(c.d)) + (Math.ceil(c.d) === 1 ? " day" : " days"); } }, 0.3);
+        tl.fromTo("#bA", { y: 0 }, { y: 3, duration: 0.05, ease: "none", yoyo: true, repeat: 34 }, 0.3);
+        // AFTER: snaps out in one hit
+        tl.fromTo("#rB .lab span", { yPercent: 110 }, { yPercent: 0, duration: 0.45, ease: "expo.out" }, 2.1);
+        tl.fromTo("#bB", { scaleX: 0 }, { scaleX: 1, duration: 0.35, ease: "back.out(3)" }, 2.35);
+        tl.fromTo("#vB", { x: -160, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, 2.4);
+        // the big bar visibly shrinks back to scale, then the stamp lands
+        tl.to("#bA", { opacity: 0.45, duration: 0.4, ease: "power1.out" }, 2.8);
+        tl.fromTo("#stamp", { scale: 3.5, rotation: -14, opacity: 0 }, { scale: 1, rotation: -6, opacity: 1, duration: 0.35, ease: "power4.in" }, 2.95);
+        tl.to(["#rA", "#rB"], { keyframes: [{ x: -10, duration: 0.05 }, { x: 8, duration: 0.05 }, { x: -4, duration: 0.05 }, { x: 0, duration: 0.05 }] }, 3.3);
+        tl.to("#stamp", { keyframes: [{ scale: 1.08, duration: 0.08 }, { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }] }, 3.3);
+        // exit: everything slides off past the left edge, stamp drops
+        tl.to("#stamp", { y: 900, rotation: 20, duration: 0.55, ease: "back.in(1.4)" }, 4.9);
+        tl.to(["#rA", "#rB"], { x: -1800, duration: 0.6, ease: "expo.in", stagger: 0.08 }, 5.0);
+        tl.set({}, {}, 5.8);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
