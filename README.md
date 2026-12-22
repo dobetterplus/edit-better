@@ -1,3 +1,5 @@
+<img src="docs/banner.png" width="100%" alt="Edit Better">
+
 # Edit Better
 
 A full video editor for the Mac with Claude built in as a second editor. It has a Final Cut-style timeline with a main storyline and connected clips, color grading, face retouching, captions and animated titles. The editing, color, face tools, captions and titles all run on your own Mac.
@@ -6,7 +8,36 @@ The Claude panel is optional. Ask for an edit and Claude makes it with the same 
 
 Edit Better was built by one person for his own YouTube and LinkedIn videos and is shared as is. It's version 0.1.
 
-![Edit Better with one clip on the timeline](docs/screenshot.png)
+<img src="docs/demo.webp" width="100%" alt="A project playing in Edit Better, with captions, a cross dissolve and the color scopes moving.">
+
+## A closer look
+
+### Log footage to finished color
+
+This is a 6K log clip as it came off the camera, then with a camera LUT, automatic balance and a darker background.
+
+<img src="docs/before-after.jpg" width="100%" alt="The same shot before and after color correction">
+
+### Masks
+
+Masks follow a person, their clothing or the background, and you can add or subtract them. "Skin and hair" here is the person mask with the clothing taken out. These masks use Final Cut Pro's own model, so you need Final Cut on the same Mac.
+
+<img src="docs/masks.jpg" width="100%" alt="Four masks on one shot: person, skin and hair, clothing, and background">
+
+### The Claude panel
+
+The request here was "Punch in slowly on the opening shot, and make the spoken word in the captions light blue." It took 20 seconds.
+
+<img src="docs/claude.jpg" width="100%" alt="Edit Better with the Claude panel open after an edit">
+
+### Captions and titles
+
+<table>
+<tr>
+<td width="50%" valign="top"><strong>Captions and color</strong><br><br><img src="docs/color.jpg" width="100%" alt="Captions over a clip, with color controls"><br><br>The caption lights up each word as it&#39;s spoken. The color controls sit on the right.</td>
+<td width="50%" valign="top"><strong>Animated titles</strong><br><br><img src="docs/titles.jpg" width="100%" alt="An animated glass title list over a clip"><br><br>Titles sit on the timeline like any other clip.</td>
+</tr>
+</table>
 
 ## What it does
 
