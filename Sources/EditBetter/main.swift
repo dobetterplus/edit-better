@@ -109,6 +109,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         exit(0)
       }
     }
+    // Lean test hook (12/26, hidden test runs only): EDITBETTER_TEST_1226="<folder>" with _AT="<seconds>" and _ITEM="<clip id>"
+    // saves the playhead's frame, picks each person mask from the real + Add Correction menu (saving a frame, then undoing),
+    // and, with EDITBETTER_PANEL_FAKE set, sends one panel message per _TURNS and prints what the panel shows ("TEST1226").
+    // A modal window met on the way is made invisible, printed and answered with button _ANSWER. Never set by Chris's launches.
+    if let folder = ProcessInfo.processInfo.environment["EDITBETTER_TEST_1226"] {
+      let env = ProcessInfo.processInfo.environment
+      func say(_ s: String) { print("TEST1226 " + s); fflush(stdout) }
+      let timer = Timer(timeInterval: 0.05, repeats: true) { _ in
+        MainActor.assumeIsolated {
+          guard let modal = NSApp.modalWindow, modal.alphaValue > 0 else { return }
+          modal.alphaValue = 0
+          func walk(_ v: NSView) -> [NSView] { [v] + v.subviews.flatMap(walk) }
+          let views = modal.contentView.map(walk) ?? []
+          let buttons = views.compactMap { $0 as? NSButton }.filter { !$0.title.isEmpty }
+          say("MODAL text=\(views.compactMap { ($0 as? NSTextField)?.stringValue }.filter { !$0.isEmpty }) buttons=\(buttons.map(\.title))")
+          let wanted = env["EDITBETTER_TEST_1226_ANSWER"] ?? ""
+          (buttons.first { $0.title == wanted } ?? buttons.first)?.performClick(nil)
+        }
+      }
+      RunLoop.main.add(timer, forMode: .common)
+      Task { @MainActor in
+        for _ in 0..<240 where workspace.project.assets.isEmpty || workspace.package == nil { try? await Task.sleep(for: .milliseconds(250)) }
+        try? await Task.sleep(for: .seconds(3))
+        for a in workspace.project.assets { say("ASSET \(a.status) \(URL(fileURLWithPath: a.path).lastPathComponent) volume=\(a.identity.volumeUUIDString ?? "nil") proxyValid=\(a.proxy.map { ProxyPolicy.valid($0, asset: a) } ?? false)") }
+        if let at = env["EDITBETTER_TEST_1226_AT"].flatMap(Double.init), let t = try? Time(Int64(at * 1000), 1000) {
+          workspace.setPlayhead(t)
+          say("MENU saveFrame enabled=\(workspace.menuEnabled(.saveFrame))")
+          say("FRAME saved=\(await workspace.writeFrame(at: workspace.stillFrameTime ?? t, to: URL(fileURLWithPath: folder + "/frame.png"))) status=\(workspace.noticeState.text ?? "")")
+        }
+        if let id = env["EDITBETTER_TEST_1226_ITEM"].flatMap(UUID.init(uuidString:)) {
+          workspace.selection = [id]; workspace.root.refresh()
+          let stack = workspace.root.inspector.effectStack
+          say("MENU \(stack.addMenuForTest)")
+          for region in FaceRegionKind.allCases where region.modelOnly {
+            let depth = workspace.editor.undoDepth
+            stack.chooseRegionForTest(region)
+            let effect = (try? Editor.current(workspace.project)).flatMap { TimelineAccess.item(id, in: $0) }?.effects.last
+            let ok = await workspace.writeFrame(at: workspace.playhead, to: URL(fileURLWithPath: folder + "/mask-\(region.rawValue).png"))
+            say("MASK \(region.rawValue) entry=\(effect?.name ?? "none") masks=\(effect?.masks?.masks.map(\.name) ?? []) steps=\(workspace.editor.undoDepth - depth) saved=\(ok) status=\(workspace.noticeState.text ?? "")")
+            workspace.command(.undo)
+          }
+        }
+        for turn in 0..<(env["EDITBETTER_TEST_1226_TURNS"].flatMap(Int.init) ?? 0) {
+          guard let session = workspace.claudePanel?.session else { say("PANEL none"); break }
+          let from = session.entries.count
+          session.send("test \(turn)")
+          for _ in 0..<160 where session.phase != .idle { try? await Task.sleep(for: .milliseconds(250)) }
+          say("PANEL turn=\(turn) notices=\(session.entries.dropFirst(from).compactMap { if case .notice(let t) = $0 { return t }; return nil }) changes=\(session.entries.dropFirst(from).compactMap { if case .card(let c) = $0 { return c.changes }; return nil })")
+        }
+        say("done"); exit(0)
+      }
+    }
     // Lean test hook (12/11, hidden test runs only): EDITBETTER_TEST_SNAP="<out.png>" waits 25 s for the project, shows the
     // scopes (not remembered), sets the playhead (EDITBETTER_TEST_SNAP_AT seconds) and zoom (EDITBETTER_TEST_SNAP_ZOOM
     // points per frame, optional), waits for drawing, saves the whole window as a PNG, logs the scope and timeline frames
@@ -611,7 +663,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     for (title, key, command) in [
       ("New Project…", "n", EditorCommand.newProject), ("Open…", "o", .openProject),
       ("Import Media…", "i", .importMedia), ("Save", "s", .save),
-      ("Export…", "e", .export), ("Export XML…", "", .exportXML),
+      ("Export…", "e", .export), ("Save Frame as PNG…", "", .saveFrame), ("Export XML…", "", .exportXML),
       ("Open from Backup…", "", .openBackup), ("Delete Generated Files…", "", .deleteGenerated),
       ("Duplicate Project…", "", .duplicateProject), ("Snapshot Project", "", .snapshotProject),
       ("Reload Project", "", .reloadProject), ("Save a copy…", "", .saveCopy), ("Take over project", "", .takeOver), ("Remove from Recents…", "", .removeRecent),

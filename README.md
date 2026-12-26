@@ -50,7 +50,7 @@ It finished in 21 seconds. The brightest whites came down from about 97 to 90, o
 - Color: color wheels, camera LUTs, Match Color from one clip to another, balance, scopes, and saving a look as a LUT.
 - Faces: Whiten Teeth, eye and skin touch-ups, and masks that follow a person. See "Face tools and Final Cut Pro" below.
 - Sound: your own sound-effect folders, searchable inside the app, plus crossfades and music that dips under speech.
-- Export: MOV or MP4 in H.264, HEVC or ProRes 422 LT, and Final Cut XML.
+- Export: MOV or MP4 in H.264, HEVC or ProRes 422 LT, Final Cut XML, and a full-size PNG of any frame (File, then Save Frame as PNG).
 - Captions, with nothing extra to install: your Mac transcribes the clip, and you pick from several caption looks, burned in or saved as a file.
 - Titles and graphics, with an extra install: 49 animated titles, lower thirds, lists, charts and icon animations that you fill in with your own words. You can save your own to My Titles.
 - A Claude panel, if you have Claude Code: type or say what you want and Claude makes the edit with the same commands you have. Everything it places stays an ordinary clip you can move or delete.
@@ -157,7 +157,7 @@ Without Final Cut:
 
 - Whiten Teeth uses the face models bundled with Edit Better (in `Resources/TeethModels`).
 - Eyes and Skin use face points, which is less exact.
-- Masks that need Final Cut's model tell you it wasn't found.
+- Masks that need Final Cut's model (Person, Foreground, Background, Clothes and All Skin) tell you it wasn't found and leave your clip as it was.
 
 ## Your own folders
 

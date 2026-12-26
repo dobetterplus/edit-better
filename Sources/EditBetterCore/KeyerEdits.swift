@@ -303,7 +303,23 @@ public enum KeyerEdits {
       try defaultShape(kind: shape, item: item, project: project)
     })
   }
-  private static func addMatte(items: Set<UUID>, project: Project, shapeForItem: (TimelineItem, Project) throws -> MaskShape) throws -> EditOperation {
+  /// One of the model's whole-frame masks (Person, Foreground, Background, Clothes, All Skin) as a new cut-out. These need
+  /// no detected face; the seed records the playhead's frame, or the clip's first one when the playhead is elsewhere.
+  public static func addRegionMatte(items: Set<UUID>, project: Project, region: FaceRegionKind, playhead: Time) throws -> EditOperation {
+    guard region.modelOnly else { throw EditError.invalid("bad_path") }
+    let seq = try Editor.current(project)
+    let op = try addMatte(items: items, project: project, name: region.title + " Mask", feather: 0, shapeForItem: { item, project in
+      let footage = try FaceEdits.requireFootage(item, project: project)
+      guard let placement = MotionTime.placement(of: item.id, in: seq),
+        let time = placement.content(at: placement.contains(playhead) ? playhead : placement.visibleStart) else { throw EditError.invalid("unknown_item") }
+      let target = FaceTarget(media: .of(footage), seeds: [.init(time: time, box: [0, 0, Double(footage.width), Double(footage.height)])])
+      try FaceValidation.target(target)
+      return .face(try FaceValidation.normalized(FaceMaskParams(region: region, target: target), plane: plane(item: item, project: project)))
+    })
+    var trial = try Editor(project); try trial.apply(op)
+    return op
+  }
+  private static func addMatte(items: Set<UUID>, project: Project, name: String? = nil, feather: Double? = nil, shapeForItem: (TimelineItem, Project) throws -> MaskShape) throws -> EditOperation {
     try MaskMediaValidation.requireOnline(items:items,project:project)
     try KeyerValidation.requireEditableFormat(project)
     let seq = try Editor.current(project), effectID = UUID(), maskID = UUID()
@@ -311,10 +327,10 @@ public enum KeyerEdits {
     for id in items.sorted(by: { $0.uuidString < $1.uuidString }) {
       guard let item = TimelineAccess.item(id,in:seq), item.hasVideo(in:project) else { continue }
       let shape = try shapeForItem(item, project)
-      let title = MaskEdits.title(shape)
+      let title = name ?? MaskEdits.title(shape)
       var n = 1
       while item.effects.contains(where: { $0.name == "\(title) \(n)" }) { n += 1 }
-      let mask = EffectMask(id: maskID, name: "\(title) 1", shape: shape, feather: defaultFeather(item: item, project: project))
+      let mask = EffectMask(id: maskID, name: "\(title) 1", shape: shape, feather: feather ?? defaultFeather(item: item, project: project))
       var effect = Effect(id: effectID, name: "\(title) \(n)", payload: .matte(MatteParams()))
       effect.masks = MaskSet(masks: [mask])
       effect = try KeyerValidation.normalized(effect, plane: plane(item: item, project: project))

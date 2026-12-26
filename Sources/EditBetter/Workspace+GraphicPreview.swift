@@ -749,7 +749,7 @@ extension Workspace: GraphicPreviewHost {
     colorPreviewChanged()
   }
   /// Share waits before ExportSheet captures the document and resource snapshot.
-  func finishGraphicsBeforeExport() async -> Bool {
+  func finishGraphicsBeforeExport(_ doing: String = "Share") async -> Bool {
     stepThreeState.graphicPreview?.flushColorCommit()
     let document=documentGeneration
     var observed=Set<JobID>()
@@ -765,11 +765,11 @@ extension Workspace: GraphicPreviewHost {
         guard let s=s3Jobs.status(id), let asset=s.binding?.assetID,
           MotionGraphicActions.latestJob[asset] == id else { continue }
         if [.failed,.cancelled,.dropped].contains(s.state) {
-          s3Status("Share stopped because the graphic change did not finish. The previous movie is kept.");return false
+          s3Status("\(doing) stopped because the graphic change did not finish. The previous movie is kept.");return false
         }
       }
       if ids.isEmpty { return true }
-      if !announced { s3Status("Finishing graphics before Share… Cancel Render to stop.");announced=true }
+      if !announced { s3Status("Finishing graphics before \(doing)… Cancel Render to stop.");announced=true }
       do { try await Task.sleep(for:.milliseconds(20)) } catch { return false }
     }
     return false

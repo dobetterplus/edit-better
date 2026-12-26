@@ -208,7 +208,9 @@ struct MasterProposalDisplay: Equatable {
   private var pendingRequest: String?
   /// One visible user entry collects follow-ups while the current turn settles.
   private(set) var waitingEntry: Int?
-  private var toolFailures: [String: (entry: Int, count: Int)] = [:]
+  /// This turn's refused steps, held until the turn ends: a step that then worked on a retry is dropped (12/26), what is
+  /// left is shown. The live work rows and the log show every refusal as it happens.
+  private var toolFailures: [(message: String, tool: String, targets: Set<String>, count: Int)] = []
   private var turnRequest: String?, turnStart = Date(), turnChanges: [String] = [], toolUses: [String: (String, [String: Any])] = [:]
   /// B12: the project when Chris pressed Return, so the turn card can still name the clips a change deleted.
   private var turnBefore: Project?
@@ -415,7 +417,7 @@ struct MasterProposalDisplay: Equatable {
     guard !text.isEmpty else { return }
     idleTimer?.invalidate(); idleTimer = nil
     entries.append(.user(text)); changed?()
-    turnRequest = text; turnStart = Date(); turnChanges = []; toolUses = [:]; toolFailures = [:]; turnOpened = false; retryUsed = false
+    turnRequest = text; turnStart = Date(); turnChanges = []; toolUses = [:]; toolFailures = []; turnOpened = false; retryUsed = false
     turnBefore = w.s3Project
     assistantUsage = nil; assistantModel = nil; turnSummary = nil
     turnSerial += 1; retryWork?.cancel(); retryWork = nil
@@ -651,16 +653,13 @@ struct MasterProposalDisplay: Equatable {
           currentWork?.complete(id: id, failed: failed, asynchronous: asyncLaunch)
         }
         if failed, !helper {
-          let message = Self.toolFailure(reason)
-          if let prior = toolFailures[message] {
-            let count = prior.count + 1
-            entries[prior.entry] = .notice(message + " (×" + String(count) + ")")
-            toolFailures[message] = (prior.entry, count)
-          } else {
-            toolFailures[message] = (entries.count, 1)
-            entries.append(.notice(message))
-          }
-          changed?()
+          let message = Self.toolFailure(reason), tool = use?.0 ?? "", targets = Self.targets(use?.1 ?? [:])
+          if let i = toolFailures.firstIndex(where: { $0.message == message && $0.tool == tool && $0.targets == targets }) { toolFailures[i].count += 1 }
+          else { toolFailures.append((message, tool, targets, 1)) }
+        }
+        if !failed, !helper, let (name, input) = use {
+          let targets = Self.targets(input)
+          toolFailures.removeAll { $0.tool == name && ($0.targets.isEmpty || targets.isEmpty || !$0.targets.isDisjoint(with: targets)) }
         }
         if !failed, let (name, input) = use, name != "master_plan", !Self.readOnly(name, input), let w = workspace {
           var q = input; q["cmd"] = name
@@ -682,6 +681,20 @@ struct MasterProposalDisplay: Equatable {
   static func resultText(_ content: Any?) -> String {
     if let s = content as? String { return s }
     return ((content as? [[String: Any]]) ?? []).compactMap { $0["type"] as? String == "text" ? $0["text"] as? String : "[\($0["type"] ?? "block")]" }.joined(separator: " ")
+  }
+  /// What a step acted on, so a success on one clip never hides a refusal on another.
+  private static func targets(_ input: [String: Any]) -> Set<String> {
+    Set(["items", "item", "asset", "id"].flatMap { key in input[key] as? [String] ?? (input[key] as? String).map { [$0] } ?? [] })
+  }
+  /// Turn end: the refusals no retry fixed become notices, one line per message.
+  private func showUnresolvedFailures() {
+    var lines: [(message: String, count: Int)] = []
+    for failure in toolFailures {
+      if let i = lines.firstIndex(where: { $0.message == failure.message }) { lines[i].count += failure.count }
+      else { lines.append((failure.message, failure.count)) }
+    }
+    toolFailures = []
+    for line in lines { entries.append(.notice(line.message + (line.count > 1 ? " (×\(line.count))" : ""))) }
   }
   /// Keep diagnostics in the log; the conversation shows only the tool's plain explanation.
   static func toolFailure(_ result: String) -> String {
@@ -810,6 +823,7 @@ struct MasterProposalDisplay: Equatable {
       }
       let finishedWork = self.finishWork(stopped: stopped)
       self.turnOpened = false; self.pendingRequest = nil; self.turnBefore = nil
+      self.showUnresolvedFailures()
       if opened || !changes.isEmpty || notice == nil {
         self.entries.append(.card(TurnCard(request: request, changes: title == nil ? [] : changes, title: title, seconds: seconds, stopped: stopped, depthAfter: w.editor.undoDepth, replySummary: summary, work: finishedWork)))
       }
@@ -832,6 +846,7 @@ struct MasterProposalDisplay: Equatable {
   }
   private func finishWithNotice(_ notice: String) {
     _ = finishWork(stopped: true)
+    showUnresolvedFailures()
     entries.append(.notice(notice)); phase = .idle
     workspace?.root.claudeWorkingBanner(false); workspace?.s3Status(notice)
     log("notice", ["text": notice]); changed?()

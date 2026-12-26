@@ -54,6 +54,10 @@ import EditBetterCore
     // WO-07 L2-A (IN-01): Final Cut's names after a separator; indexes 0-5 unchanged (WO05H1 picks 4).
     add.menu?.addItem(.separator())
     add.addItems(withTitles: ["Keyer", "Shape Mask", "Draw Mask"])
+    // 12/26 (Chris only knew Shape Mask and Draw Mask): the masks that find the person by themselves sit right beside them.
+    for region in FaceRegionKind.allCases where region.modelOnly {
+      add.addItem(withTitle: region.title + " Mask"); add.lastItem?.representedObject = region
+    }
     // WO-09 L4a (PL-L4-15): the Face group APPENDED after Draw Mask (indexes 0-9 keep their actions); each item carries
     // its EditorCommand raw value, which `addCorrection` reads first. L4b appends after these.
     add.menu?.addItem(.separator())
@@ -220,6 +224,12 @@ import EditBetterCore
     }
     w.apply(.named("Move " + effect.name, .batch(ops)))
   }
+  /// The 12/26 hidden test's two doors: the menu's titles in order, and a region picked exactly as a click picks it.
+  var addMenuForTest: [String] { add.itemArray.map { $0.isSeparatorItem ? "-" : $0.title } }
+  func chooseRegionForTest(_ region: FaceRegionKind) {
+    guard let index = add.itemArray.firstIndex(where: { ($0.representedObject as? FaceRegionKind) == region }) else { return }
+    add.selectItem(at: index); addCorrection()
+  }
   func chooseCorrectionForChecks(_ index:Int) { add.selectItem(at:index);addCorrection() }
   /// WO-09 L4a: picks a Face group item by its command, exactly as a click on it does.
   func chooseFaceAddForChecks(_ command: EditorCommand) {
@@ -274,6 +284,9 @@ import EditBetterCore
   @objc private func toggleEffects() { guard let inspector=workspace?.root.inspector else { return };inspector.effectsCollapsed.toggle();refresh();inspector.needsLayout=true }
   @objc private func openLUT() { workspace?.addCustomLUT() }
   @objc private func addCorrection() {
+    if let region = add.selectedItem?.representedObject as? FaceRegionKind {
+      workspace?.keyerAddRegionMask(region); add.selectItem(at: 0); return
+    }
     if let raw = add.selectedItem?.representedObject as? String, let command = EditorCommand(rawValue: raw) {
       workspace?.faceColorMenuCommand(command); add.selectItem(at: 0); return
     }

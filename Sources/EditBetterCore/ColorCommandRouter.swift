@@ -234,7 +234,7 @@ public enum ColorCommandRouter {
       let targets:Set<UUID>=[itemID]
       switch cmd {
       case "set_params":
-        guard let params=q["params"] as? [String:Any],!params.isEmpty else { throw ColorCommandError("bad_request","Missing params") }
+        guard let params=(q["params"] as? [String:Any]).map(flattened),!params.isEmpty else { throw ColorCommandError("bad_request","Missing params") }
         var validated=effect
         for path in params.keys.sorted(by:{ a,b in a == "lut" ? true : b == "lut" ? false : a < b }) {
           if path == "lut" {
@@ -301,6 +301,15 @@ public enum ColorCommandRouter {
     let seconds=number.doubleValue
     guard seconds.isFinite,seconds >= 0,seconds < Double(Int64.max)/60000 else { throw ColorCommandError("out_of_bounds","Invalid time") }
     return try Time(Int64((seconds*60000).rounded()),60000)
+  }
+  /// `{"highlights":{"brightness":-0.08}}` means `{"highlights.brightness":-0.08}` (12/26: Claude sent the grouped form and
+  /// was refused). A setting also written the dotted way keeps the dotted value.
+  static func flattened(_ params:[String:Any]) -> [String:Any] {
+    var out=params.filter { !($0.value is [String:Any]) }
+    for (group,value) in params {
+      for (key,inner) in value as? [String:Any] ?? [:] where out[group+"."+key] == nil { out[group+"."+key]=inner }
+    }
+    return out
   }
   public static func param(_ value:Any) throws -> ParamValue {
     if let n=value as? NSNumber { if CFGetTypeID(n) == CFBooleanGetTypeID() { return .bool(n.boolValue) }; guard n.doubleValue.isFinite else { throw ColorCommandError("out_of_bounds","Nonfinite number") }; return .number(n.doubleValue) }

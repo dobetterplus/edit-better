@@ -19,6 +19,8 @@ public enum FolderRelink {
     guard expected.fileSize == candidate.fileSize, expected.duration == candidate.duration else { return nil }
     if let volume = expected.volumeUUIDString, let inode = expected.fileIdentifier,
       candidate.volumeUUIDString == volume, candidate.fileIdentifier == inode { return .verified }
+    // The scan already matched the name (12/26: a drive change alone never asks).
+    if expected.sameFileOnAnotherDrive(candidate) { return .verified }
     return .plausible
   }
   public struct FileScan: Sendable { public var files: [URL] = [], rejected: [String] = [] }

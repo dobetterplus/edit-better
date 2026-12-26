@@ -710,6 +710,7 @@ import UniformTypeIdentifiers
   func menuEnabled(_ command: EditorCommand) -> Bool {
     guard DocumentDecisions.commandAllowed(command, replacementPending: replacementRequests.pending, readOnly: documentSession?.readOnly == true, sheetActive: window.attachedSheet != nil, historyLocked: editor.historyOwner != nil) else { return false }
     if command == .reloadProject { return documentSession?.outsideChanged == true }
+    if command == .saveFrame { return stillFrameTime != nil }
     if [.copy, .cut, .paste, .pasteConnected].contains(command), !FocusPolicy.allows(command, focus: focus) { return false }
     // WO-05 lane 2: keyframe and move commands act on the selected picture clips.
     if [.toggleKeyframe, .previousKeyframe, .nextKeyframe, .punchIn, .pushIn, .snapZoom].contains(command), motionTargets.isEmpty { return false }
@@ -837,6 +838,7 @@ import UniformTypeIdentifiers
       case .duplicateProject: duplicateProject(snapshot: false)
       case .snapshotProject: duplicateProject(snapshot: true)
       case .exportXML: exportXML()
+      case .saveFrame: saveFrame()
       case .reloadProject: reloadOutsideProject()
       case .takeOver: takeOverDocument()
       case .saveCopy: _ = saveMineAsCopy()
@@ -937,15 +939,14 @@ import UniformTypeIdentifiers
           guard replacementRequests.accepts(request) else { return }
         }
       }
+      let approved = unattended ? [] : confirmChangedMedia(opened.confirmations)
+      guard replacementRequests.accepts(request) else { return }
+      var refused: [String] = []
       for confirmation in opened.confirmations {
+        // One clip that can't be read stays offline; it never stops the project from opening.
+        do { try await ProjectStore.confirm(confirmation, accepted: approved.contains(confirmation.assetID), project: &result.project) }
+        catch { refused.append(confirmation.name) }
         guard replacementRequests.accepts(request) else { return }
-        let alert = NSAlert()
-        alert.messageText = confirmation.message
-        alert.addButton(withTitle: "Use File")
-        alert.addButton(withTitle: "Keep Offline")
-        let accepted = !unattended && alert.runModal() == .alertFirstButtonReturn
-        guard replacementRequests.accepts(request) else { return }
-        try await ProjectStore.confirm(confirmation, accepted: accepted, project: &result.project)
       }
       guard replacementRequests.accepts(request) else { return }
       try configure(result.project, package: url, diskIdentity: opened.diskIdentity)
@@ -955,7 +956,30 @@ import UniformTypeIdentifiers
       revealStoryline(reason: "open")
       try? LibraryLocator.shared.addRecent(url)
       if !snapshotMode { autosave() }
+      if !refused.isEmpty { motionStatus("Couldn't use \(refused.joined(separator: ", ")), so it stays offline. File > Relink Media… can find it.") }
     } catch { if replacementRequests.accepts(request) { report(error) } }
+  }
+  /// The clips Chris said yes to. One window covers them all (12/26: nine in a row after a drive move).
+  private func confirmChangedMedia(_ asks: [MediaConfirmation]) -> Set<UUID> {
+    guard !asks.isEmpty else { return [] }
+    func ask(_ title: String, _ detail: String, _ buttons: [String]) -> Int {
+      let alert = NSAlert()
+      alert.messageText = title; alert.informativeText = detail
+      buttons.forEach { alert.addButton(withTitle: $0) }
+      return alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+    }
+    func one(_ item: MediaConfirmation) -> Bool {
+      ask("\(item.name) may be a different file. Use it?", item.candidatePath, ["Use File", "Keep Offline"]) == 0
+    }
+    if asks.count == 1 { return one(asks[0]) ? [asks[0].assetID] : [] }
+    let shown = asks.prefix(12).map(\.name).joined(separator: "\n") + (asks.count > 12 ? "\nand \(asks.count - 12) more" : "")
+    switch ask("\(asks.count) clips may be different files. Use them?",
+      "They are the same size and length as before, but something else about each file changed.\n\n" + shown,
+      ["Use All", "Choose One by One", "Keep Offline"]) {
+    case 0: return Set(asks.map(\.assetID))
+    case 1: return Set(asks.filter(one).map(\.assetID))
+    default: return []
+    }
   }
   func quit() -> NSApplication.TerminateReply {
     // WO-08 TU-03/TU-07: quitting mid-turn stops it (jobs cancelled first) and keeps its changes as ONE step.

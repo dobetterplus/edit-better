@@ -20,6 +20,8 @@ public enum EditorCommand: String, CaseIterable, Sendable {
   case selectTool, bladeTool, trimTool, positionTool, snap, skim, zoomIn, zoomOut, fit, importMedia,
     newProject, openProject, save, scopes, export, toggleAudioSkimming
   case copy, cut, paste, pasteConnected, openBackup, deleteGenerated, duplicateProject, snapshotProject, exportXML, reloadProject, takeOver, saveCopy, removeRecent
+  // 12/26: File ▸ Save Frame as PNG… (UI-dispatched; never edits the project).
+  case saveFrame
   case appearance1, appearance2, appearance3, appearance4, appearance5, appearance6, waveformLarger,
     waveformSmaller
   // WO-05: UI-dispatched by Workspace.command (lane 2); `EditContext.operation` returns nil for them.

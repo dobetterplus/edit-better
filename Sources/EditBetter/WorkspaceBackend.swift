@@ -522,7 +522,7 @@ extension Workspace {
     let document = documentGeneration
     let count = project.assets.filter { $0.status != .online }.count
     let alert = NSAlert(); alert.messageText = count == 1 ? "1 clip is offline" : "\(count) clips are offline"
-    alert.informativeText = "Locate Folder relinks every verified match inside it, including Final Cut libraries. Replacements and ambiguous matches need your confirmation."
+    alert.informativeText = "Locate Folder: pick the folder your clips are in and click Open. Edit Better looks through everything inside it, including Final Cut libraries. It asks before using a file that looks different."
     alert.addButton(withTitle: "Locate Folder…"); alert.addButton(withTitle: "Locate one by one"); alert.addButton(withTitle: "Cancel")
     alert.beginSheetModal(for: window) { [weak self] response in
       guard let self, self.documentGeneration == document else { return }
@@ -545,6 +545,8 @@ extension Workspace {
   private func locateRelinkFolder() {
     let originalDocument = documentGeneration
     let panel = NSOpenPanel(); panel.canChooseFiles = false; panel.canChooseDirectories = true
+    panel.message = "Pick the folder your clips are in, then click Open. Clips look gray here because you're picking the folder, not the clips."
+    panel.prompt = "Open"
     guard panel.runModal() == .OK, let folder = panel.url else { return }
     guard documentGeneration == originalDocument else { return }
     guard ensureSafetyBackup(tag: "before relink") else { return }

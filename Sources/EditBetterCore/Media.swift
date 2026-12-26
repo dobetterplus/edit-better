@@ -336,9 +336,19 @@ public enum MediaImporter {
   }
 
 }
+extension MediaIdentity {
+  /// The same file copied or moved to another drive: size, length and date all match and only the drive differs. Callers
+  /// compare the name. The date allows one second, since some drive formats round it.
+  public func sameFileOnAnotherDrive(_ candidate: MediaIdentity) -> Bool {
+    guard fileSize == candidate.fileSize, duration == candidate.duration,
+      let old = volumeUUIDString, let new = candidate.volumeUUIDString, old != new else { return false }
+    return abs(modificationDate.timeIntervalSince(candidate.modificationDate)) <= 1
+  }
+}
 public struct MediaConfirmation: Equatable, Sendable {
   public var assetID: UUID
   public var candidatePath: String
+  public var name: String { URL(fileURLWithPath: candidatePath).lastPathComponent }
   public var message: String {
     "\(URL(fileURLWithPath:candidatePath).lastPathComponent) at \(candidatePath) may be a different file — use it?"
   }
@@ -570,6 +580,21 @@ public enum ProjectStore {
     else { return 0 }
     return identityMatch(asset.identity, candidate)
   }
+  /// The new identity when `url` is this clip, whole, on another drive (12/26: accepted without asking); nil otherwise.
+  private static func movedIdentity(_ asset: Asset, at url: URL) async -> MediaIdentity? {
+    guard url.lastPathComponent == URL(fileURLWithPath: asset.path).lastPathComponent,
+      let duration = try? await MediaImporter.duration(at: url),
+      let candidate = try? MediaImporter.identity(at: url, duration: duration),
+      asset.identity.sameFileOnAnotherDrive(candidate) else { return nil }
+    return candidate
+  }
+  /// Points the clip at its file's new drive.
+  private static func accept(_ identity: MediaIdentity, path: String, for asset: inout Asset) {
+    if asset.proxy?.sourceModified == asset.identity.modificationDate { asset.proxy?.sourceModified = identity.modificationDate }
+    asset.path = path
+    asset.identity = identity
+    asset.status = .online
+  }
   public static func identityMatch(_ expected: MediaIdentity, _ candidate: MediaIdentity) -> Int {
     guard candidate.fileSize == expected.fileSize, candidate.duration == expected.duration else {
       return 0
@@ -612,12 +637,23 @@ public enum ProjectStore {
       } else if referenceMatch == 2, let reference {
         project.assets[i].path = reference.path
         project.assets[i].status = .online
+      } else if pathMatch == 1, let moved = await movedIdentity(asset, at: path) {
+        accept(moved, path: path.path, for: &project.assets[i])
+      } else if bookmarkMatch == 1, let bookmark, let moved = await movedIdentity(asset, at: bookmark) {
+        accept(moved, path: bookmark.path, for: &project.assets[i])
       } else if pathMatch == 1 || bookmarkMatch == 1 {
         let candidate = pathMatch == 1 ? path : bookmark!
         project.assets[i].status = .needsConfirmation
         confirmations.append(MediaConfirmation(assetID: asset.id, candidatePath: candidate.path))
       } else {
         project.assets[i].status = .offline
+      }
+      // A preview copy is keyed by its original's drive. After a drive move the original is the same (size and date match),
+      // so the copy still belongs to it and is not made again (12/26).
+      if project.assets[i].status == .online, let proxy = project.assets[i].proxy,
+        proxy.sourceSize == project.assets[i].identity.fileSize, proxy.sourceModified == project.assets[i].identity.modificationDate {
+        let key = ProxyPolicy.key(project.assets[i])
+        project.assets[i].proxy?.sourceKey = key
       }
       // Old generated renders could retain nil alpha and an opaque playback proxy.
       // Heal only a positively identified online original; unresolved media keeps its metadata.

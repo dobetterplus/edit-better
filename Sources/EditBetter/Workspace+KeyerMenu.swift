@@ -74,6 +74,22 @@ extension Workspace {
     catch { keyerStatus(Self.keyerErrorText(error)); return }
     if let id = Self.keyerNewEffects(before: before, after: keyerProject, items: targets).first { root.inspector.selectEffect(id) }
   }
+  /// "+ Add Correction" ▸ Person / Foreground / Background / Clothes / All Skin Mask: a new cut-out holding that one mask,
+  /// one step, the same kind of entry Shape Mask makes.
+  func keyerAddRegionMask(_ region: FaceRegionKind) {
+    let targets = Set(ColorInspectorActions.items(project: project, selection: selection).map(\.id))
+    guard !targets.isEmpty else { return }
+    // Without Final Cut's model these masks find nothing, and a cut-out of nothing would black out the clip.
+    if let missing = FinalCutAutoMask.note(region: region) { keyerStatus("\(region.title) mask not added. " + missing); return }
+    let before = keyerProject
+    do { try keyerApply(KeyerEdits.addRegionMatte(items: targets, project: project, region: region, playhead: keyerPlayhead)) }
+    catch {
+      if case EditError.invalid(let message) = error { keyerStatus(FaceColorMenu.plainText(message)) } else { keyerStatus(Self.keyerErrorText(error)) }
+      return
+    }
+    keyerStatus("\(region.title) mask added" + (targets.count > 1 ? " to \(targets.count) clips" : ""))
+    if let id = Self.keyerNewEffects(before: before, after: keyerProject, items: targets).first { root.inspector.selectEffect(id) }
+  }
   /// IN-01 "Draw Mask": draw mode in L3's overlay; the step happens when the shape closes (L3-A). Until L3-A the overlay's
   /// `beginDraw` is empty, so this visibly does nothing (PL-8).
   func keyerAddDrawMask() {
