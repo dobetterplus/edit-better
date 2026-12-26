@@ -26,16 +26,20 @@ Masks follow a person, their clothing or the background, and you can add or subt
 
 ### The Claude panel
 
-The request here was "Punch in slowly on the opening shot, and make the spoken word in the captions light blue." It took 20 seconds.
+The request here was "Hey, would you mind taking down the highlight level a little bit, please?" The panel lists each step as Claude works, and Esc stops it.
 
-<img src="docs/claude.jpg" width="100%" alt="Edit Better with the Claude panel open after an edit">
+<img src="docs/claude.jpg" width="100%" alt="Edit Better with the Claude panel open while Claude works on a request">
+
+It finished in 21 seconds. The brightest whites came down from about 97 to 90, on all three pieces of that shot so the cuts still match.
+
+<img src="docs/claude-result.png" width="60%" alt="Claude's reply in the panel, saying what it changed and asking whether to go lower">
 
 ### Captions and titles
 
 <table>
 <tr>
 <td width="50%" valign="top"><strong>Captions and color</strong><br><br><img src="docs/color.jpg" width="100%" alt="Captions over a clip, with color controls"><br><br>The caption lights up each word as it&#39;s spoken. The color controls sit on the right.</td>
-<td width="50%" valign="top"><strong>Animated titles</strong><br><br><img src="docs/titles.jpg" width="100%" alt="An animated glass title list over a clip"><br><br>Titles sit on the timeline like any other clip.</td>
+<td width="50%" valign="top"><strong>Animated titles</strong><br><br><img src="docs/titles.jpg" width="100%" alt="An animated title list and a picture-in-picture box over a clip"><br><br>Titles sit on the timeline like any other clip.</td>
 </tr>
 </table>
 
