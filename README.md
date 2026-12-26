@@ -20,9 +20,9 @@ This is a 6K log clip as it came off the camera, then with a camera LUT, automat
 
 ### Masks
 
-Masks follow a person, their clothing or the background, and you can add or subtract them. "Skin and hair" here is the person mask with the clothing taken out. These masks use Final Cut Pro's own model, so you need Final Cut on the same Mac.
+Masks follow a person, their clothing or the background, and you can add or subtract them. The first picture takes everything behind the person to black, with a drawn mask added so the microphone stays. "Skin and hair" is the person mask with the clothing taken out. These masks use Final Cut Pro's own model, so you need Final Cut on the same Mac.
 
-<img src="docs/masks.jpg" width="100%" alt="Four masks on one shot: person, skin and hair, clothing, and background">
+<img src="docs/masks.jpg" width="100%" alt="Four masks on one shot: background removed, skin and hair, clothing, and background">
 
 ### The Claude panel
 
